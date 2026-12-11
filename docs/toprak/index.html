@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Toprak Usta">
+<meta name="theme-color" content="#3a2716">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Toprak Usta</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2716;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pill{background:rgba(40,26,14,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:8px;align-items:flex-start;z-index:5}
+#money{height:52px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:900;font-size:18px;color:#ffd84a;min-width:86px}
+#mission{flex:1;min-height:52px;padding:7px 11px 8px;min-width:0;cursor:pointer}
+#mTitle{font-weight:900;font-size:14px;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+#mTitle span:first-child{overflow:hidden;text-overflow:ellipsis}
+#mProg{color:#ffd84a}
+#mBar{height:7px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden}
+#mBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf33,#ff9f1a);border-radius:5px;transition:width .3s}
+#mDesc{font-size:12.5px;line-height:1.35;color:#f3e6d3;margin-top:6px;display:none}
+#mission.open #mDesc{display:block}
+#shopBtn{width:52px;height:52px;flex:none;border:none;font-size:24px;background:linear-gradient(#ffd23d,#f5a316);border-radius:16px;box-shadow:0 4px 0 #b06d06;color:#000}
+#shopBtn.flash{animation:fl 1s infinite}
+@keyframes fl{50%{transform:scale(1.12);filter:brightness(1.2)}}
+#sel{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 84px);display:flex;flex-direction:column;gap:8px;z-index:5}
+#sel button{width:58px;height:58px;border-radius:18px;border:3px solid rgba(255,255,255,.2);background:rgba(40,26,14,.72);padding:0;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#sel button.on{border-color:#ffd23d;background:rgba(255,190,40,.35)}
+#sel button canvas{width:100%;height:100%}
+#sel button b{position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);font-size:9.5px;background:#2b1b0d;border-radius:6px;padding:1px 5px;white-space:nowrap;color:#ffe9b0}
+#act{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 26px);width:104px;height:104px;border-radius:50%;border:none;background:radial-gradient(circle at 50% 35%,#ffd94a,#f39a12);box-shadow:0 7px 0 #a85f05,0 10px 20px rgba(0,0,0,.35);color:#3a2100;font-weight:900;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit}
+#act:active,#act.press{transform:translateY(4px);box-shadow:0 3px 0 #a85f05}
+#act.off{filter:grayscale(.8) brightness(.8)}
+#actIcon{font-size:30px;line-height:1}
+#actLbl{font-size:13px;margin-top:2px;max-width:92px;text-align:center;line-height:1.05}
+#ring{position:absolute;inset:-7px;width:118px;height:118px;transform:rotate(-90deg);pointer-events:none}
+#loadTxt{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 140px);width:104px;text-align:center;font-weight:800;font-size:12.5px;z-index:5;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+#joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.3);display:none;z-index:4;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d9d2c4);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+#hint{position:fixed;left:24px;bottom:calc(env(safe-area-inset-bottom) + 50px);font-size:13px;font-weight:800;color:rgba(255,255,255,.85);text-shadow:0 2px 4px rgba(0,0,0,.6);z-index:3;pointer-events:none;transition:opacity .5s}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 120px);transform:translate(-50%,-20px);opacity:0;transition:.3s;z-index:9;padding:10px 16px;font-weight:800;font-size:15px;text-align:center;max-width:86vw;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(20,12,5,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:linear-gradient(#5b3d22,#3c2714);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);border-top:3px solid #8a6238;touch-action:pan-y}
+.sheet h2{margin:2px 4px 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.x{background:#2a1a0c;border:none;color:#fff;font-size:20px;width:40px;height:40px;border-radius:12px}
+.card{display:flex;gap:12px;background:rgba(0,0,0,.22);border-radius:18px;padding:10px;margin-bottom:10px;align-items:center}
+.card canvas{width:84px;height:84px;flex:none;background:radial-gradient(#a8865a,#6d4f2e);border-radius:14px}
+.card .info{flex:1;min-width:0}
+.card .nm{font-weight:900;font-size:16px}
+.card .ds{font-size:12px;color:#e8d6bd;margin:2px 0 7px;line-height:1.3}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:8px 10px;font-weight:900;font-size:13px;font-family:inherit;background:linear-gradient(#ffd23d,#f5a316);color:#3a2100;box-shadow:0 3px 0 #a86a07}
+.btn.g{background:linear-gradient(#8fe36a,#4dae35);color:#0f2a07;box-shadow:0 3px 0 #2c7a1c}
+.btn[disabled]{filter:grayscale(1);opacity:.55}
+.own{font-size:12px;font-weight:900;color:#9df07a}
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#8a5d32,#3a2716 70%);text-align:center;padding:20px}
+#title h1{font-size:46px;margin:6px 0 0;letter-spacing:1px;color:#ffd23d;text-shadow:0 4px 0 #a2580a,0 8px 14px rgba(0,0,0,.4);line-height:1}
+#title p{color:#f1dfc6;font-size:15px;max-width:300px;line-height:1.4}
+#title canvas{width:240px;height:180px}
+#title .btn{font-size:20px;padding:14px 40px;border-radius:18px;margin:6px}
+#reset{margin-top:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:13px;font-family:inherit;text-decoration:underline}
+#done{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#done.show{display:flex}
+#done .box{padding:22px 26px;text-align:center;animation:pop .4s}
+#done .big{font-size:54px}
+#done h3{margin:6px 0;font-size:24px;color:#ffd23d}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+  <div id="money" class="pill">💰 <span id="mVal">0</span></div>
+  <div id="mission" class="pill"><div id="mTitle"><span id="mT">Görev</span><span id="mProg"></span></div><div id="mBar"><i></i></div><div id="mDesc"></div></div>
+  <button id="shopBtn" aria-label="Mağaza">🛒</button>
+</div>
+<div id="sel"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="hint">👈 Sürmek için<br>ekrana dokun ve sürükle</div>
+<div id="loadTxt"></div>
+<button id="act"><svg id="ring" viewBox="0 0 118 118"><circle cx="59" cy="59" r="55" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="6"/><circle id="ringFg" cx="59" cy="59" r="55" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="345.6" stroke-dashoffset="345.6"/></svg><span id="actIcon">⛏️</span><span id="actLbl">Kaz</span></button>
+<div id="toast" class="pill"></div>
+<div id="shop" class="modal"><div class="sheet"><h2>🛒 Mağaza <button class="x" id="shopX">✕</button></h2><div id="shopList"></div></div></div>
+<div id="done"><div class="box pill"><div class="big">🏆</div><h3 id="doneT">Görev Tamam!</h3><div id="doneR" style="font-weight:800;font-size:18px"></div><br><button class="btn g" id="doneB">Devam</button></div></div>
+<div id="title">
+  <canvas id="logoCv" width="480" height="360"></canvas>
+  <h1>TOPRAK<br>USTA</h1>
+  <p>İş makinelerini sür, kaz, taşı, yol aç. Kazandığınla yeni makineler al!</p>
+  <button class="btn" id="startB">Başla</button>
+  <button id="reset">Baştan başla</button>
+</div>
+<script>
+'use strict';
+// ================== Sabitler ==================
+const T = 32, HS = 10, W = 40, H = 60, WL = 3.0, REPOSE = 1.6, SAVE = 'toprak-usta-v1';
+const MATS = [
+  {n:'Toprak', c:[166,113,70],  p:1},
+  {n:'Kum',    c:[236,204,140], p:3},
+  {n:'Çakıl',  c:[156,152,142], p:4},
+  {n:'Taş',    c:[124,126,136], p:2},
+  {n:'Cevher', c:[96,104,124],  p:12},
+  {n:'Beton',  c:[196,192,182], p:0},
+];
+const DEF = {
+  truck:{n:'Damperli Kamyon', short:'Kamyon', sp:140, turn:2.3, cap:8, len:1.7, wid:.82, price:0, track:false, ds:'Yük taşır. Teslim noktasında satar ya da yükü yere döker.'},
+  loader:{n:'Kazıcı Yükleyici', short:'Yükleyici', sp:105, turn:2.5, cap:2, len:1.4, wid:.86, price:0, track:false, ds:'Yığınlardan malzeme alır, kamyona yükler.'},
+  dozer:{n:'Dozer', short:'Dozer', sp:82, turn:2.0, cap:5, len:1.3, wid:1.0, price:150, track:true, ds:'Bıçağıyla toprağı iter, ağaç devirir, zemini düzler.'},
+  exc:{n:'Ekskavatör', short:'Ekskavatör', sp:58, turn:1.7, cap:3, len:1.45, wid:1.0, price:400, track:true, ds:'Derin kazar, kayayı kırar, cevher çıkarır.'},
+};
+const ORDER = ['truck', 'loader', 'dozer', 'exc'];
+const UPG = {sp:[60, 130, 240], cap:[80, 170, 320]};
+
+// ================== Durum ==================
+const N = W * H;
+let h = new Float32Array(N), nat = new Float32Array(N), tp = new Uint8Array(N), grass = new Uint8Array(N), obj = new Uint8Array(N), wear = new Uint8Array(N);
+const zone = new Uint8Array(N), rockTop = new Float32Array(N), oreTop = new Float32Array(N), baseMat = new Uint8Array(N), hv = new Float32Array((W + 1) * (H + 1));
+let money = 0, mi = 0, sold = [0, 0, 0, 0, 0, 0], active = 'loader', ms = {}, started = false;
+const parts = [];
+
+function idx(x, y){ return y * W + x; }
+function inb(x, y){ return x >= 0 && y >= 0 && x < W && y < H; }
+function rnd(x, y, i){ let q = (x * 374761393 + y * 668265263 + i * 982451653) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }
+function vn(x, y, s, k){ const fx = x / s, fy = y / s, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; const sm = t => t * t * (3 - 2 * t); const a = rnd(x0, y0, k), b = rnd(x0 + 1, y0, k), c = rnd(x0, y0 + 1, k), d = rnd(x0 + 1, y0 + 1, k); const u = sm(tx), v = sm(ty); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function angDiff(a, b){ let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
+
+function layerAt(x, y, hh){
+  const i = idx(x, y);
+  if (baseMat[i] === 5 && hh >= 3.9) return 5;
+  if (hh < rockTop[i]) return 3;
+  if (oreTop[i] && hh < oreTop[i] && hh > 1.8) return 4;
+  return baseMat[i] === 5 ? 0 : baseMat[i];
+}
+
+// ================== Harita üretimi ==================
+function gen(){
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = idx(x, y);
+    let hh = 4 + (vn(x, y, 6, 1) - .5) * .5 + (vn(x, y, 3, 2) - .5) * .2;
+    let bm = 0; rockTop[i] = 1.2; oreTop[i] = 0; zone[i] = 0; obj[i] = 0; grass[i] = 1;
+    if (y >= 17 && y <= 24) {
+      const edge = y === 17 || y === 24;
+      hh = (edge ? 6.2 : 7.6) + (vn(x, y, 4, 3) - .5) * .4;
+      rockTop[i] = edge ? 5.0 : 6.2;
+      if (x >= 18 && x <= 20) zone[i] |= 16;
+    }
+    if (x >= 28 && x <= 37 && y >= 3 && y <= 11) { bm = 2; if (rnd(x, y, 5) < .7) grass[i] = 0; }
+    const ds = Math.hypot(x - 30, y - 46);
+    if (ds < 5) bm = 1;
+    if (ds < 3.4) { hh += 3.6 * Math.pow(1 - ds / 3.4, .8) + .3; grass[i] = 0; }
+    const dp = Math.hypot(x - 7, y - 39);
+    if (dp < 3.4) zone[i] |= 64;
+    if (dp < 3.2) { hh = Math.min(hh, 1.5 + dp * .55); grass[i] = dp > 2.4 ? 1 : 0; if (dp < 2.5) zone[i] |= 8; }
+    const dm = Math.hypot(x - 12.5, y - 37);
+    if (dm < 3) { hh += 3.2 * (1 - dm / 3); if (dm < 2.2) grass[i] = 0; }
+    if (x >= 14 && x <= 25 && y >= 40 && y <= 46) { zone[i] |= 32; hh = 4 + (vn(x, y, 2.5, 7) - .5) * 2.2; }
+    if (y >= 29 && y <= 33) { obj[i] = 1; if (x >= 18 && x <= 21) zone[i] |= 4; }
+    if (y >= 50) { zone[i] |= 2; hh = 4; grass[i] = 0; bm = 5; if (x >= 17 && x <= 22 && y >= 52 && y <= 55) zone[i] |= 1; }
+    if (x >= 2 && x <= 7 && y >= 51 && y <= 56) obj[i] = 3;
+    h[i] = hh; nat[i] = hh; baseMat[i] = bm;
+  }
+  for (const [px, py] of [[7, 8], [14, 4], [24, 11], [33, 14]]) {
+    for (let y = py - 3; y <= py + 3; y++) for (let x = px - 3; x <= px + 3; x++) {
+      if (!inb(x, y)) continue;
+      if (Math.hypot(x - px, y - py) < 2.4) { oreTop[idx(x, y)] = 3.7; zone[idx(x, y)] |= 128; }
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = idx(x, y); if (obj[i] || zone[i] & (2 | 8 | 16 | 32 | 128)) continue;
+    const r = rnd(x, y, 11);
+    const nearPath = x >= 16 && x <= 22;
+    if (y <= 15 && !nearPath && r < .07) obj[i] = 1;
+    else if (y <= 15 && !nearPath && r < .1) obj[i] = 2;
+    else if (y >= 25 && y <= 28 && !nearPath && r < .08) obj[i] = r < .05 ? 1 : 2;
+    else if (y >= 18 && y <= 23 && !(x >= 17 && x <= 21) && r < .16) obj[i] = r < .11 ? 1 : 2;
+    else if (y >= 34 && y <= 39 && !nearPath && x > 15 && r < .12) obj[i] = 1;
+    else if (y >= 40 && y <= 48 && (x < 12 || x > 34) && x > 0 && r < .12 && Math.hypot(x - 7, y - 39) > 3.4) obj[i] = 1;
+    if (x === 0 || x === W - 1) { if (y < 50 && rnd(x, y, 3) < .8) obj[i] = 1; }
+  }
+  for (let i = 0; i < N; i++) tp[i] = layerAt(i % W, (i / W) | 0, h[i]);
+}
+
+function newGame(){
+  gen(); money = 0; mi = 0; sold = [0, 0, 0, 0, 0, 0]; active = 'loader';
+  ms = {};
+  addMachine('truck', 24.5 * T, 56.5 * T, -Math.PI / 2);
+  addMachine('loader', 27.5 * T, 51.5 * T, -Math.PI / 2);
+}
+function addMachine(id, x, y, a){
+  ms[id] = {id, x, y, a, v:0, load:[0, 0, 0, 0, 0, 0], anim:0, animT:'', lvSp:0, lvCap:0, blade:true, rev:false, tread:0, swing:0};
+}
+function spawnPos(id){ return id === 'dozer' ? [12.5 * T, 58 * T] : [15.5 * T, 58 * T]; }
+
+// ================== Kayıt ==================
+function save(){
+  if (!started) return;
+  try {
+    const m = {};
+    for (const k in ms) { const o = ms[k]; m[k] = {x:o.x, y:o.y, a:o.a, load:o.load, lvSp:o.lvSp, lvCap:o.lvCap, blade:o.blade}; }
+    localStorage.setItem(SAVE, JSON.stringify({v:1, h:Array.from(h, v => Math.round(v * 100)), nat:Array.from(nat, v => Math.round(v * 100)), top:Array.from(tp), grass:Array.from(grass), obj:Array.from(obj), wear:Array.from(wear, v => v > 60 ? 1 : 0), money, mi, sold, active, m}));
+  } catch (e) {}
+}
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE)); if (!s || s.v !== 1) return false;
+    gen();
+    for (let i = 0; i < N; i++) { h[i] = s.h[i] / 100; nat[i] = s.nat[i] / 100; tp[i] = s.top[i]; grass[i] = s.grass[i]; obj[i] = s.obj[i]; wear[i] = s.wear[i] ? 80 : 0; }
+    money = s.money; mi = s.mi; sold = s.sold; active = s.active; ms = {};
+    for (const k in s.m) { const o = s.m[k]; addMachine(k, o.x, o.y, o.a); Object.assign(ms[k], {load:o.load, lvSp:o.lvSp, lvCap:o.lvCap, blade:o.blade}); }
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+
+// ================== Arazi işlemleri ==================
+function setTopAfter(x, y){
+  const i = idx(x, y);
+  if (h[i] < nat[i] - .01) { nat[i] = h[i]; tp[i] = layerAt(x, y, h[i]); }
+  else if (h[i] <= nat[i] + .02) tp[i] = layerAt(x, y, h[i]);
+}
+function take(x, y, amt, minH, allowRock){
+  if (!inb(x, y)) return null;
+  const i = idx(x, y);
+  if (obj[i] === 3) return null;
+  const mat = tp[i];
+  if (mat === 5) return null;
+  if (mat === 3 && !allowRock) return null;
+  const av = h[i] - minH; if (av <= .02) return null;
+  let a = Math.min(amt, av);
+  // katman sınırında dur, böylece malzeme türü doğru sayılır
+  const lay = h[i] > nat[i] + .02 ? h[i] - nat[i] : .5;
+  a = Math.min(a, Math.max(.05, lay));
+  h[i] -= a; grass[i] = 0;
+  setTopAfter(x, y);
+  return {mat, a};
+}
+function put(x, y, mat, amt){
+  if (!inb(x, y) || amt <= 0) return false;
+  const i = idx(x, y);
+  if (obj[i] === 3) return false;
+  if (obj[i] === 2) obj[i] = 0;
+  h[i] += amt; tp[i] = mat; grass[i] = 0;
+  if (h[i] < nat[i]) nat[i] = h[i];
+  relax(x, y, 3);
+  return true;
+}
+function relax(cx, cy, r){
+  for (let it = 0; it < 5; it++) {
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if (!inb(x, y)) continue; const i = idx(x, y);
+      if (tp[i] === 3 || tp[i] === 5 && h[i] <= nat[i] + .02) continue;
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (const [dx, dy] of nb) {
+        const nx = x + dx, ny = y + dy; if (!inb(nx, ny)) continue; const j = idx(nx, ny);
+        if (obj[j] === 3) continue;
+        const d = h[i] - h[j];
+        if (d > REPOSE) {
+          const m = (d - REPOSE) * .45;
+          const mat = tp[i]; h[i] -= m; h[j] += m; tp[j] = mat; grass[j] = 0;
+          setTopAfter(x, y);
+        }
+      }
+    }
+  }
+}
+function calcHV(){
+  for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) {
+    let s = 0, c = 0;
+    for (let dy = -1; dy <= 0; dy++) for (let dx = -1; dx <= 0; dx++) {
+      const cx = x + dx, cy = y + dy; if (!inb(cx, cy)) continue; s += h[idx(cx, cy)]; c++;
+    }
+    hv[y * (W + 1) + x] = s / c;
+  }
+}
+function hAt(wx, wy){
+  const fx = clamp(wx / T, 0, W - .001), fy = clamp(wy / T, 0, H - .001), x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0, R = W + 1;
+  const a = hv[y0 * R + x0], b = hv[y0 * R + x0 + 1], c = hv[(y0 + 1) * R + x0], d = hv[(y0 + 1) * R + x0 + 1];
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+}
+function cellOf(wx, wy){ return [Math.floor(wx / T), Math.floor(wy / T)]; }
+
+// ================== Makine mantığı ==================
+const total = m => m.load.reduce((a, b) => a + b, 0);
+const capOf = m => DEF[m.id].cap * (1 + .35 * m.lvCap);
+function domMat(m){ let b = 0, bi = 0; m.load.forEach((v, i) => { if (v > b) { b = v; bi = i; } }); return bi; }
+function dirOf(m){ return [Math.cos(m.a), Math.sin(m.a)]; }
+function fwdPt(m, d){ const [c, s] = dirOf(m); return [m.x + c * d * T, m.y + s * d * T]; }
+
+function knockTree(x, y){
+  const i = idx(x, y); obj[i] = 0; grass[i] = 0;
+  const wx = (x + .5) * T, wy = (y + .5) * T, z = h[i] * HS;
+  for (let k = 0; k < 14; k++) parts.push({x:wx, y:wy, z:z + 20 + Math.random() * 14, vx:(Math.random() - .5) * 80, vy:(Math.random() - .5) * 80, vz:30 + Math.random() * 60, life:0, max:.8 + Math.random() * .5, col:k % 3 ? '#4f9a35' : '#7cc94e', s:3 + Math.random() * 3});
+  sfx('tree');
+}
+function dust(wx, wy, col, n){
+  const z = hAt(wx, wy) * HS;
+  for (let k = 0; k < n; k++) parts.push({x:wx + (Math.random() - .5) * 14, y:wy + (Math.random() - .5) * 14, z:z + 2, vx:(Math.random() - .5) * 50, vy:(Math.random() - .5) * 50, vz:20 + Math.random() * 50, life:0, max:.5 + Math.random() * .5, col, s:2.5 + Math.random() * 3});
+}
+function matCol(mi, j){ const c = MATS[mi].c, f = j || 1; return 'rgb(' + (c[0] * f | 0) + ',' + (c[1] * f | 0) + ',' + (c[2] * f | 0) + ')'; }
+
+function footprint(m, x, y, a){
+  const d = DEF[m.id], c = Math.cos(a), s = Math.sin(a), hl = d.len * T * .46, hw = d.wid * T * .42, pts = [];
+  for (const [u, v] of [[hl, hw], [hl, -hw], [-hl, hw], [-hl, -hw], [hl, 0], [-hl, 0]]) pts.push([x + c * u - s * v, y + s * u + c * v]);
+  return pts;
+}
+function blocked(m, x, y, a){
+  const [ccx, ccy] = cellOf(m.x, m.y); const hc = inb(ccx, ccy) ? h[idx(ccx, ccy)] : 4;
+  for (const [px, py] of footprint(m, x, y, a)) {
+    if (px < 4 || py < 4 || px > W * T - 4 || py > H * T - 4) return true;
+    const [cx, cy] = cellOf(px, py); const i = idx(cx, cy);
+    if (obj[i] === 3 || obj[i] === 2) return true;
+    if (obj[i] === 1) { if (m.id === 'dozer' && m.blade) { knockTree(cx, cy); return true; } return true; }
+    const dh = h[i] - hc;
+    if (dh > 1.8 || dh < -2.6) return true;
+    if (zone[i] & 64 && h[i] < WL - .9) return true;
+  }
+  for (const k in ms) {
+    const o = ms[k]; if (o === m) continue;
+    const r = (Math.max(DEF[m.id].len, DEF[m.id].wid) + Math.max(DEF[o.id].len, DEF[o.id].wid)) * T * .36;
+    const dn = Math.hypot(x - o.x, y - o.y), dc = Math.hypot(m.x - o.x, m.y - o.y);
+    if (dn < r && dn < dc) return true;
+  }
+  return false;
+}
+
+function drive(m, jx, jy, mag, dt){
+  const d = DEF[m.id], sp = d.sp * (1 + .15 * m.lvSp);
+  let tv = 0;
+  if (m.anim > 0 && (m.id === 'exc')) mag = 0;
+  if (mag > .12) {
+    const ta = Math.atan2(jy, jx);
+    let diff = angDiff(ta, m.a);
+    if (!m.rev && Math.abs(diff) > 2.35) m.rev = true;
+    else if (m.rev && Math.abs(diff) < 1.6) m.rev = false;
+    if (m.rev) diff = angDiff(ta + Math.PI, m.a);
+    const tr = d.turn * (d.track ? 1 : .35 + .65 * Math.min(1, Math.abs(m.v) / sp + .25));
+    m.a += clamp(diff, -tr * dt, tr * dt);
+    const f = Math.max(0, Math.cos(diff)) ** 2;
+    tv = sp * mag * f * (m.rev ? -.65 : 1);
+  }
+  const [cx, cy] = cellOf(m.x, m.y);
+  if (inb(cx, cy)) { const hh = h[idx(cx, cy)]; if (zone[idx(cx, cy)] & 64 && hh < WL + .25) tv *= .55; if (tp[idx(cx, cy)] === 1 && m.id === 'truck') tv *= .85; }
+  m.v += clamp(tv - m.v, -360 * dt, 260 * dt);
+  m.throttle = mag > .12 && !m.rev ? mag : 0;
+  if (Math.abs(m.v) < .5) return;
+  const [c, s] = dirOf(m), nx = m.x + c * m.v * dt, ny = m.y + s * m.v * dt;
+  if (!blocked(m, nx, ny, m.a)) { m.x = nx; m.y = ny; }
+  else if (!blocked(m, nx, m.y, m.a)) { m.x = nx; m.v *= .8; }
+  else if (!blocked(m, m.x, ny, m.a)) { m.y = ny; m.v *= .8; }
+  else m.v *= .2;
+  m.tread += m.v * dt;
+  if (inb(cx, cy)) { const i = idx(cx, cy); if (grass[i] && wear[i] < 255) { wear[i] = Math.min(255, wear[i] + (d.track ? 3 : 1)); if (wear[i] > 120) grass[i] = 0; } }
+  if (Math.random() < Math.abs(m.v) / sp * .25) { const [bx, by] = fwdPt(m, -d.len * .45); dust(bx, by, 'rgba(190,160,120,.7)', 1); }
+}
+
+function dozerWork(m, dt){
+  if (!m.blade) return;
+  const [c, s] = dirOf(m);
+  const ref = hAt(m.x, m.y) - .05;
+  const cap = capOf(m);
+  const push = m.throttle > 0 ? 1 : 0;
+  if (!push) return;
+  let ld = total(m);
+  const [bx, by] = fwdPt(m, .82);
+  const cells = new Set();
+  for (const o of [-.42, 0, .42]) { const [cx, cy] = cellOf(bx - s * o * T, by + c * o * T); if (inb(cx, cy)) cells.add(idx(cx, cy)); }
+  let worked = false;
+  for (const i of cells) {
+    const x = i % W, y = (i / W) | 0;
+    if (obj[i] === 1) { knockTree(x, y); continue; }
+    if (obj[i]) continue;
+    const diff = h[i] - ref;
+    if (diff > .04 && ld < cap) {
+      const r = take(x, y, Math.min(diff, 2.6 * dt, cap - ld), ref, false);
+      if (r) { m.load[r.mat] += r.a; ld += r.a; worked = true; }
+    } else if (diff < -.04 && ld > .01) {
+      const f = Math.min(-diff, ld, 3 * dt); const mt = domMat(m);
+      m.load[mt] = Math.max(0, m.load[mt] - f); ld -= f; h[i] += f; tp[i] = mt; grass[i] = 0; worked = true;
+    }
+  }
+  // biriken yığını öne it
+  if (ld > cap * .55) {
+    const [px, py] = fwdPt(m, 1.45); const [cx, cy] = cellOf(px, py);
+    const amt = (ld - cap * .55) * 1.6 * dt, mt = domMat(m);
+    if (inb(cx, cy) && obj[idx(cx, cy)] !== 3 && put(cx, cy, mt, amt)) { m.load[mt] = Math.max(0, m.load[mt] - amt); worked = true; }
+  }
+  if (worked && Math.random() < .5) dust(bx, by, matCol(domMat(m)), 1);
+}
+function dozerDrop(m){
+  const ld = total(m); if (ld < .01) return;
+  const [bx, by] = fwdPt(m, .95); const [cx, cy] = cellOf(bx, by);
+  put(cx, cy, domMat(m), ld); m.load = [0, 0, 0, 0, 0, 0];
+}
+
+function nearTruck(px, py, rad){
+  const t = ms.truck; if (!t) return null;
+  const [bx, by] = fwdPt(t, -.3);
+  return Math.hypot(px - bx, py - by) < rad * T ? t : null;
+}
+function onPad(m){ const [cx, cy] = cellOf(m.x, m.y); return inb(cx, cy) && zone[idx(cx, cy)] & 1; }
+
+function actionInfo(m){
+  if (!m) return {ic:'', lb:'', ok:false};
+  const ld = total(m), cap = capOf(m);
+  if (m.id === 'dozer') return m.blade ? {ic:'⬆️', lb:'Bıçağı Kaldır', ok:true} : {ic:'⬇️', lb:'Bıçağı İndir', ok:true};
+  if (m.id === 'truck') {
+    if (ld < .05) return {ic:'🚚', lb:'Kasa Boş', ok:false};
+    if (onPad(m)) return {ic:'💰', lb:'Sat', ok:true};
+    return {ic:'⤵️', lb:'Yükü Dök', ok:true};
+  }
+  const pt = fwdPt(m, m.id === 'exc' ? 1.7 : 1.05);
+  if (ld < .05) return {ic:'⛏️', lb:m.id === 'exc' ? 'Kaz' : 'Malzeme Al', ok:true};
+  if (nearTruck(pt[0], pt[1], m.id === 'exc' ? 1.4 : 1.3)) return {ic:'🚚', lb:'Kamyona Yükle', ok:true};
+  return {ic:'⤵️', lb:'Boşalt', ok:true};
+}
+
+function doAction(){
+  const m = ms[active]; if (!m || m.anim > 0) return;
+  const ld = total(m), cap = capOf(m);
+  if (m.id === 'dozer') { m.blade = !m.blade; if (!m.blade) dozerDrop(m); sfx('click'); return; }
+  if (m.id === 'truck') {
+    if (ld < .05) { toast('Kasa boş. Yükleyici ya da ekskavatörle doldur.'); return; }
+    m.anim = 1.1; m.animT = 'tip';
+    if (onPad(m)) {
+      let earn = 0; m.load.forEach((v, i) => { earn += v * MATS[i].p; sold[i] += v; });
+      earn = Math.round(earn); money += earn; m.load = [0, 0, 0, 0, 0, 0];
+      const [bx, by] = fwdPt(m, -.6);
+      for (let k = 0; k < 12; k++) parts.push({x:bx, y:by, z:hAt(bx, by) * HS + 10, vx:(Math.random() - .5) * 60, vy:(Math.random() - .5) * 60, vz:60 + Math.random() * 60, life:0, max:1, col:'#ffd23d', s:4, coin:true});
+      toast('💰 +' + earn + ' kazandın!'); sfx('coin'); updHud(true);
+    } else {
+      const [bx, by] = fwdPt(m, -1.15); const [cx, cy] = cellOf(bx, by);
+      const mt = domMat(m), amt = ld;
+      put(cx, cy, mt, amt * .6); const [c, s] = dirOf(m);
+      const [ax, ay] = cellOf(bx - s * T * .6, by + c * T * .6), [ex, ey] = cellOf(bx + s * T * .6, by - c * T * .6);
+      put(ax, ay, mt, amt * .2); put(ex, ey, mt, amt * .2);
+      m.load = [0, 0, 0, 0, 0, 0]; dust(bx, by, matCol(mt), 14); sfx('dump');
+    }
+    return;
+  }
+  const isE = m.id === 'exc', reach = isE ? 1.7 : 1.05;
+  const [px, py] = fwdPt(m, reach); const [cx, cy] = cellOf(px, py);
+  if (ld < .05) {
+    m.anim = isE ? .75 : .55; m.animT = 'dig';
+    if (!inb(cx, cy)) return;
+    const i = idx(cx, cy);
+    if (obj[i] === 2) {
+      if (!isE) { toast('Kaya çok ağır! Ekskavatör gerekli.'); m.anim = 0; return; }
+      obj[i] = 0; m.load[3] += Math.min(cap, 3); dust(px, py, '#8b8d95', 16); sfx('rock'); return;
+    }
+    if (obj[i] === 1) { if (isE) { knockTree(cx, cy); } else toast('Ağacı dozerle devir.'); m.anim = isE ? m.anim : 0; return; }
+    const minH = isE ? Math.max(.6, hAt(m.x, m.y) - 2.3) : Math.min(h[i], hAt(m.x, m.y) - .55);
+    let need = cap; const order = [[0, 0]];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) order.push([dx, dy]);
+    let got = 0, rocky = false;
+    for (let pass = 0; pass < 6 && need > .02; pass++) {
+      for (const [dx, dy] of order) {
+        if (need <= .02) break;
+        const nx = cx + dx, ny = cy + dy; if (!inb(nx, ny) || obj[idx(nx, ny)]) continue;
+        const mh = dx || dy ? Math.max(minH, h[idx(cx, cy)]) : minH;
+        const r = take(nx, ny, Math.min(need, dx || dy ? .35 : .8), mh, isE);
+        if (r) { m.load[r.mat] += r.a; need -= r.a; got += r.a; }
+        else if (inb(nx, ny) && tp[idx(nx, ny)] === 3) rocky = true;
+      }
+    }
+    if (got < .05) { m.anim = 0; toast(isE ? 'Burada kazılacak bir şey yok.' : rocky ? 'Burası kaya! Ekskavatör gerekli.' : 'Burada alınacak yığın yok. Yığına yaklaş.'); return; }
+    relax(cx, cy, 2);
+    dust(px, py, matCol(domMat(m)), 10); sfx('dig');
+    if (m.load[4] > 0 && Math.random() < .5) toast('✨ Cevher buldun!');
+  } else {
+    m.anim = .55; m.animT = 'dump';
+    const t = nearTruck(px, py, isE ? 1.4 : 1.3);
+    if (t) {
+      const room = capOf(t) - total(t);
+      if (room < .05) { toast('Kamyon dolu! Teslim noktasına götür.'); m.anim = 0; return; }
+      const f = Math.min(1, room / ld);
+      m.load.forEach((v, i) => { t.load[i] += v * f; m.load[i] -= v * f; });
+      if (total(m) < .02) m.load = [0, 0, 0, 0, 0, 0];
+      const [bx, by] = fwdPt(t, -.3); dust(bx, by, matCol(domMat(t)), 10); sfx('dump');
+      if (total(t) >= capOf(t) - .05) toast('Kamyon doldu! 🚚 Kamyona geçip sat.');
+    } else {
+      if (!inb(cx, cy) || obj[idx(cx, cy)] === 3) { m.anim = 0; toast('Buraya boşaltamazsın.'); return; }
+      const mt = domMat(m); put(cx, cy, mt, ld); m.load = [0, 0, 0, 0, 0, 0]; dust(px, py, matCol(mt), 10); sfx('dump');
+    }
+  }
+}
+
+// ================== Görevler ==================
+gen();
+function zoneCells(bit){ const r = []; for (let i = 0; i < N; i++) if (zone[i] & bit) r.push(i); return r; }
+const Z = {pond:zoneCells(8), pass:zoneCells(16), flat:zoneCells(32), road:zoneCells(4)};
+function zCount(bit, f){ let c = 0; for (let i = 0; i < N; i++) if (zone[i] & bit && f(i)) c++; return c; }
+const MISSIONS = [
+  {t:'Kum Teslimatı', d:'Yükleyiciyle sağdaki kum yığınına git, "Malzeme Al" ile kum al ve kamyona yükle. Sonra kamyona geç, sarı teslim noktasında sat. (6 birim)', need:6, goal:() => Math.floor(sold[1]), rew:100, tgt:() => [30, 46]},
+  {t:'Dozer Satın Al', d:'Mağazadan 🛒 Dozer satın al.', need:1, goal:() => ms.dozer ? 1 : 0, rew:30, shop:true},
+  {t:'Orman Yolunu Aç', d:'Dozerle işaretli yoldaki ağaçları devir. Bıçak inikken ağaçlara doğru sür.', need:Z.road.length, goal:() => zCount(4, i => obj[i] !== 1), rew:150, zone:4, tgt:() => [19.5, 31]},
+  {t:'Göleti Doldur', d:'Göletin yanındaki toprak yığınını dozerle suya it ya da kamyonla toprak dök.', need:Math.ceil(Z.pond.length * .9), goal:() => zCount(8, i => h[i] >= WL + .3), rew:200, zone:8, tgt:() => [7, 39]},
+  {t:'Ekskavatör Al', d:'Mağazadan 🛒 Ekskavatör satın al.', need:1, goal:() => ms.exc ? 1 : 0, rew:30, shop:true},
+  {t:'Tepeyi Yar', d:'Ekskavatörle işaretli geçidi kaz. Toprağı kenara boşalt ya da kamyona yükle. Yol açılınca tepenin ardına geçebilirsin.', need:Z.pass.length, goal:() => zCount(16, i => h[i] <= 5.75), rew:300, zone:16, tgt:() => [19.5, 20]},
+  {t:'Cevher Madeni', d:'Tepenin ardında parıldayan yerleri ekskavatörle derin kaz. Cevheri kamyonla teslim noktasında sat. (10 birim)', need:10, goal:() => Math.floor(sold[4]), rew:500, tgt:() => [14, 6]},
+  {t:'Şantiye Alanı', d:'Dozerle işaretli alanı dümdüz yap. Tümsekleri kes, çukurları doldur.', need:Math.ceil(Z.flat.length * .85), goal:() => zCount(32, i => Math.abs(h[i] - 4) < .45), rew:400, zone:32, tgt:() => [19.5, 43]},
+];
+let missionDoneShown = false;
+function checkMission(){
+  if (mi >= MISSIONS.length) return;
+  const M = MISSIONS[mi];
+  if (M.goal() >= M.need) {
+    money += M.rew; mi++;
+    document.getElementById('doneT').textContent = M.t + ' tamam!';
+    document.getElementById('doneR').textContent = '+' + M.rew + ' 💰';
+    document.getElementById('done').classList.add('show'); sfx('win'); save();
+  }
+}
+
+// ================== Çizim ==================
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let vw = 0, vh = 0, dpr = 1, Zm = 1, cam = {x:0, y:0};
+function resize(){
+  dpr = Math.min(3, window.devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
+  cv.width = vw * dpr; cv.height = vh * dpr;
+  Zm = clamp(vw / (12 * T), .85, 1.6);
+}
+addEventListener('resize', resize);
+
+function rr(x, y, w, hh, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, hh, r) : ctx.rect(x, y, w, hh); }
+function circ(x, y, r){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+
+// ağaç ve kaya sprite'ları
+const spr = {};
+function mkSprite(key, w, hh, fn){ const c = document.createElement('canvas'); c.width = w * 2; c.height = hh * 2; const g = c.getContext('2d'); g.scale(2, 2); fn(g); spr[key] = c; }
+function initSprites(){
+  const pal = [['#2f6b2a', '#3f8a35', '#5fae46', '#8fd36a'], ['#2c5f33', '#3b7d40', '#57a052', '#86c873'], ['#7a4a12', '#b8661a', '#e08a26', '#f6b84a'], ['#355f2b', '#4a7f33', '#6da242', '#a3cf6a']];
+  pal.forEach((p, k) => mkSprite('tree' + k, 52, 72, g => {
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(26, 64, 17, 6, 0, 0, 7); g.fill();
+    g.fillStyle = '#6b4424'; g.fillRect(22, 44, 8, 20); g.fillStyle = '#8a5a30'; g.fillRect(22, 44, 3, 20);
+    const bl = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+    bl(26, 34, 21, p[0]); bl(16, 36, 12, p[0]); bl(37, 36, 12, p[0]);
+    bl(26, 30, 18, p[1]); bl(17, 33, 10, p[1]); bl(35, 32, 11, p[1]);
+    bl(23, 25, 12, p[2]); bl(33, 27, 8, p[2]); bl(20, 21, 6, p[3]);
+    g.strokeStyle = 'rgba(20,40,10,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(26, 34, 21, .2, 2.9); g.stroke();
+  }));
+  mkSprite('pine', 44, 76, g => {
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(22, 68, 14, 5, 0, 0, 7); g.fill();
+    g.fillStyle = '#6b4424'; g.fillRect(19, 54, 6, 14);
+    const tri = (y, w, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(22, y - w * 1.1); g.lineTo(22 + w, y); g.lineTo(22 - w, y); g.closePath(); g.fill(); };
+    tri(58, 19, '#24563a'); tri(44, 16, '#2f6b45'); tri(31, 12, '#3d8452'); tri(58, 9, '#2f6b45');
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(22, 18); g.lineTo(15, 31); g.lineTo(20, 31); g.fill();
+  });
+  mkSprite('rock', 40, 34, g => {
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(20, 28, 16, 5, 0, 0, 7); g.fill();
+    g.fillStyle = '#6e717a'; g.beginPath(); g.moveTo(5, 27); g.lineTo(8, 12); g.lineTo(18, 5); g.lineTo(31, 8); g.lineTo(36, 20); g.lineTo(33, 28); g.closePath(); g.fill();
+    g.fillStyle = '#9a9da6'; g.beginPath(); g.moveTo(9, 13); g.lineTo(18, 6); g.lineTo(30, 9); g.lineTo(24, 17); g.lineTo(12, 18); g.closePath(); g.fill();
+    g.fillStyle = '#b9bcc4'; g.beginPath(); g.moveTo(15, 9); g.lineTo(21, 7); g.lineTo(19, 12); g.fill();
+  });
+}
+
+function drawBuilding(){
+  const x0 = 2 * T, y0 = 51 * T, w = 6 * T, d = 6 * T, z = 4 * HS, bh = 52;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0 + 8, y0 - z + 10, w, d);
+  ctx.fillStyle = '#c9b79a'; ctx.fillRect(x0, y0 - z + d - bh, w, bh);
+  ctx.fillStyle = '#a8957a'; ctx.fillRect(x0, y0 - z + d - 10, w, 10);
+  // kapılar
+  for (let k = 0; k < 2; k++) {
+    ctx.fillStyle = '#5b6470'; ctx.fillRect(x0 + 14 + k * 92, y0 - z + d - bh + 14, 70, bh - 14);
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let s = 0; s < 5; s++) ctx.fillRect(x0 + 14 + k * 92, y0 - z + d - bh + 18 + s * 7, 70, 2);
+  }
+  // çatı
+  ctx.fillStyle = '#d0452f'; ctx.fillRect(x0 - 6, y0 - z - bh + 10, w + 12, d - 8);
+  ctx.fillStyle = '#b13421'; ctx.fillRect(x0 - 6, y0 - z - bh + d + 2, w + 12, 10);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let s = 0; s < 8; s++) ctx.fillRect(x0 - 6 + s * 25, y0 - z - bh + 10, 3, d - 8);
+  ctx.fillStyle = '#2a1a0c'; rr(x0 + w / 2 - 54, y0 - z - bh + 60, 108, 30, 8); ctx.fill();
+  ctx.fillStyle = '#ffd23d'; ctx.font = '900 17px ui-rounded,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ŞANTİYE', x0 + w / 2, y0 - z - bh + 81);
+}
+
+let tNow = 0;
+function cellColor(i, x, y, sh, steep){
+  let r, g, b;
+  if (grass[i]) {
+    const n = (vn(x, y, 5, 13) - .5) * .5 + rnd(x, y, 9) * .06, w2 = wear[i] / 255;
+    r = 150 + n * 70 + w2 * 30; g = 180 + n * 60 - w2 * 30; b = 92 + n * 30;
+    if ((zone[i] & 128) && h[i] > 3.68) { r += 10; g -= 6; }
+  } else {
+    const c = MATS[tp[i]].c, n = rnd(x, y, 9) * .14 - .07;
+    r = c[0] * (1 + n); g = c[1] * (1 + n); b = c[2] * (1 + n);
+    if (h[i] < nat[i] - .3 && tp[i] === 0) { r *= .88; g *= .86; b *= .86; }
+  }
+  if (grass[i] && rockTop[i] > 2) { r *= .9; g *= .93; b *= .85; }
+  if (steep > .5 && baseMat[i] !== 5) { const k = clamp((steep - .5) * .6, 0, .8); r += (150 - r) * k; g += (102 - g) * k; b += (62 - b) * k; }
+  if (zone[i] & 1) { r = 214; g = 196; b = 120; }
+  return 'rgb(' + clamp(r * sh, 0, 255) + ',' + clamp(g * sh, 0, 255) + ',' + clamp(b * sh, 0, 255) + ')';
+}
+
+function render(dt){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#3a2716'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const ox = vw / 2 - Zm * cam.x, oy = vh / 2 - Zm * cam.y;
+  ctx.setTransform(dpr * Zm, 0, 0, dpr * Zm, dpr * ox, dpr * oy);
+  const x0 = Math.max(0, Math.floor((cam.x - vw / 2 / Zm) / T) - 1), x1 = Math.min(W - 1, Math.ceil((cam.x + vw / 2 / Zm) / T) + 1);
+  const y0 = Math.max(0, Math.floor((cam.y - vh / 2 / Zm) / T) - 1), y1 = Math.min(H - 1, Math.ceil((cam.y + vh / 2 / Zm) / T) + 4);
+  const R = W + 1, M = MISSIONS[mi];
+  const zbit = M && M.zone ? M.zone : 0;
+  const byRow = {};
+  for (const k in ms) { const m = ms[k]; const ry = clamp(Math.floor((m.y + DEF[m.id].len * T * .5) / T), 0, H - 1); (byRow[ry] = byRow[ry] || []).push(m); }
+  const pulse = .55 + .45 * Math.sin(tNow * 5);
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const i = idx(x, y);
+      const a = hv[y * R + x], b = hv[y * R + x + 1], c = hv[(y + 1) * R + x], d = hv[(y + 1) * R + x + 1];
+      const dx = (b + d) - (a + c), dy = (c + d) - (a + b);
+      const sh = clamp(1 - dx * .06 + dy * .07, .55, 1.25);
+      const px = x * T, py = y * T;
+      ctx.fillStyle = ctx.strokeStyle = cellColor(i, x, y, sh, Math.max(0, -dy) * .5 + Math.abs(dx) * .25);
+      ctx.beginPath(); ctx.moveTo(px, py - a * HS); ctx.lineTo(px + T, py - b * HS); ctx.lineTo(px + T, py + T - d * HS); ctx.lineTo(px, py + T - c * HS); ctx.closePath();
+      ctx.fill(); ctx.lineWidth = 1; ctx.stroke();
+      // doku
+      if (!grass[i] && (tp[i] === 2 || tp[i] === 4 || tp[i] === 3)) {
+        const zz = (a + b + c + d) / 4 * HS;
+        for (let k = 0; k < 4; k++) {
+          ctx.fillStyle = tp[i] === 4 && k < 2 ? (k ? '#f0913a' : '#4fd1c5') : 'rgba(0,0,0,.18)';
+          const sx = px + 4 + rnd(x, y, 20 + k) * (T - 8), sy = py + 4 + rnd(x, y, 30 + k) * (T - 8) - zz;
+          ctx.fillRect(sx, sy, tp[i] === 4 ? 4 : 3, tp[i] === 4 ? 4 : 3);
+        }
+      } else if (grass[i] && rnd(x, y, 40) < .22) {
+        const zz = (a + b + c + d) / 4 * HS, sx = px + 6 + rnd(x, y, 41) * 20, sy = py + 8 + rnd(x, y, 42) * 18 - zz;
+        ctx.fillStyle = 'rgba(70,120,40,.55)'; ctx.fillRect(sx, sy, 2, 5); ctx.fillRect(sx + 3, sy + 1, 2, 4);
+        if (rnd(x, y, 43) < .3) { ctx.fillStyle = rnd(x, y, 44) < .5 ? '#fff6c8' : '#ffb4c8'; circ(sx + 9, sy + 2, 2); ctx.fill(); }
+      }
+      if (zone[i] & 1) {
+        const zz = a * HS; ctx.fillStyle = 'rgba(30,20,10,.55)';
+        const zx = zone[idx(Math.max(0, x - 1), y)] & 1, zr = zone[idx(Math.min(W - 1, x + 1), y)] & 1, zu = zone[idx(x, Math.max(0, y - 1))] & 1, zd = zone[idx(x, Math.min(H - 1, y + 1))] & 1;
+        ctx.save(); ctx.beginPath(); ctx.rect(px, py - zz, T, T); ctx.clip();
+        if (!zx || !zr || !zu || !zd) for (let k = -2; k < 4; k++) { ctx.fillStyle = k % 2 ? '#1d1d1d' : '#ffcf1a'; }
+        ctx.restore();
+        ctx.fillStyle = '#ffcf1a';
+        if (!zu) ctx.fillRect(px, py - zz, T, 4); if (!zd) ctx.fillRect(px, py + T - 4 - zz, T, 4);
+        if (!zx) ctx.fillRect(px, py - zz, 4, T); if (!zr) ctx.fillRect(px + T - 4, py - zz, 4, T);
+      }
+      if (zbit && zone[i] & zbit) {
+        const zz = (a + b + c + d) / 4 * HS;
+        const okc = M.zone === 4 ? obj[i] !== 1 : M.zone === 8 ? h[i] >= WL + .3 : M.zone === 16 ? h[i] <= 5.75 : Math.abs(h[i] - 4) < .45;
+        ctx.fillStyle = okc ? 'rgba(120,255,120,.22)' : 'rgba(255,210,40,' + (.12 + .14 * pulse) + ')';
+        ctx.fillRect(px + 2, py + 2 - zz, T - 4, T - 4);
+        ctx.strokeStyle = okc ? 'rgba(120,255,120,.6)' : 'rgba(255,220,60,.85)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        const nb = (xx, yy) => inb(xx, yy) && zone[idx(xx, yy)] & zbit;
+        ctx.beginPath();
+        if (!nb(x, y - 1)) { ctx.moveTo(px, py - zz); ctx.lineTo(px + T, py - zz); }
+        if (!nb(x, y + 1)) { ctx.moveTo(px, py + T - zz); ctx.lineTo(px + T, py + T - zz); }
+        if (!nb(x - 1, y)) { ctx.moveTo(px, py - zz); ctx.lineTo(px, py + T - zz); }
+        if (!nb(x + 1, y)) { ctx.moveTo(px + T, py - zz); ctx.lineTo(px + T, py + T - zz); }
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    // su
+    for (let x = x0; x <= x1; x++) {
+      const i = idx(x, y); if (h[i] >= WL || !(zone[i] & 64)) continue;
+      const dep = WL - h[i], px = x * T, py = y * T - WL * HS;
+      ctx.fillStyle = 'rgba(64,160,220,' + clamp(.45 + dep * .2, .45, .85) + ')';
+      ctx.fillRect(px - .5, py - .5, T + 1, T + 1);
+      if (rnd(x, y, 60) < .35) { ctx.fillStyle = 'rgba(255,255,255,' + (.25 + .2 * Math.sin(tNow * 2 + x + y)) + ')'; ctx.fillRect(px + 6 + rnd(x, y, 61) * 14, py + 8 + rnd(x, y, 62) * 14, 9, 2); }
+    }
+    if (y === 55 && x1 >= 17 && x0 <= 22) {
+      ctx.fillStyle = 'rgba(60,40,0,.55)'; ctx.font = '900 22px ui-rounded,system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('💰 SATIŞ', 20 * T, 54.2 * T - 4 * HS);
+    }
+    // nesneler
+    for (let x = x0; x <= x1; x++) {
+      const i = idx(x, y), o = obj[i]; if (!o) continue;
+      const cx = (x + .5) * T, cy = (y + .5) * T - h[i] * HS;
+      if (o === 1) {
+        const k = rnd(x, y, 70); const sp = y <= 24 || k < .25 ? spr.pine : spr['tree' + (k < .5 ? 0 : k < .7 ? 1 : k < .82 ? 2 : 3)];
+        const s = .85 + rnd(x, y, 71) * .3, wv = Math.sin(tNow * 1.5 + x * .7 + y) * .02;
+        ctx.save(); ctx.translate(cx, cy + 10); ctx.rotate(wv); ctx.scale(s, s); ctx.drawImage(sp, -sp.width / 4, -sp.height / 2 + 4, sp.width / 2, sp.height / 2); ctx.restore();
+      } else if (o === 2) { ctx.drawImage(spr.rock, cx - 20, cy - 22, 40, 34); }
+      else if (o === 3 && x === 2 && y === 56) drawBuilding();
+    }
+    // cevher parıltısı
+    for (let x = x0; x <= x1; x++) {
+      const i = idx(x, y); if (!(zone[i] & 128) || h[i] < 3.2 || obj[i]) continue;
+      const ph = (tNow * 1.3 + rnd(x, y, 80) * 6) % 3; if (ph > .6) continue;
+      const s = Math.sin(ph / .6 * Math.PI) * 5, sx = x * T + 8 + rnd(x, y, 81) * 16, sy = y * T + 8 + rnd(x, y, 82) * 16 - h[i] * HS;
+      ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.moveTo(sx, sy - s); ctx.lineTo(sx + s * .3, sy); ctx.lineTo(sx, sy + s); ctx.lineTo(sx - s * .3, sy); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx - s, sy); ctx.lineTo(sx, sy + s * .3); ctx.lineTo(sx + s, sy); ctx.lineTo(sx, sy - s * .3); ctx.closePath(); ctx.fill();
+    }
+    if (byRow[y]) for (const m of byRow[y]) drawMachineAt(m);
+  }
+  // parçacıklar
+  for (const p of parts) {
+    const a = 1 - p.life / p.max; ctx.globalAlpha = clamp(a * 1.4, 0, 1);
+    ctx.fillStyle = p.col;
+    if (p.coin) { circ(p.x, p.y - p.z, p.s); ctx.fill(); ctx.fillStyle = '#fff3a0'; circ(p.x - 1, p.y - p.z - 1, p.s * .4); ctx.fill(); }
+    else ctx.fillRect(p.x - p.s / 2, p.y - p.z - p.s / 2, p.s, p.s);
+  }
+  ctx.globalAlpha = 1;
+  // görev işaretçisi
+  if (M && M.tgt) {
+    const [tx, ty] = M.tgt(), wx = tx * T + T / 2, wy = ty * T + T / 2 - hAt(tx * T + T / 2, ty * T + T / 2) * HS;
+    const sx = ox + wx * Zm, sy = oy + wy * Zm;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const mg = 70;
+    if (sx < mg || sy < 130 || sx > vw - mg || sy > vh - 150) {
+      const cx = vw / 2, cy = vh / 2, ang = Math.atan2(sy - cy, sx - cx);
+      const ex = clamp(sx, mg, vw - mg), ey = clamp(sy, 140, vh - 160);
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.moveTo(24, 3); ctx.lineTo(-10, -13); ctx.lineTo(-4, 3); ctx.lineTo(-10, 19); ctx.fill();
+      ctx.fillStyle = '#ffd23d'; ctx.strokeStyle = '#7a4500'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(22 + pulse * 4, 0); ctx.lineTo(-12, -16); ctx.lineTo(-6, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else {
+      const bob = Math.sin(tNow * 4) * 6;
+      ctx.fillStyle = '#ffd23d'; ctx.strokeStyle = '#7a4500'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx, sy - 20 + bob); ctx.lineTo(sx - 14, sy - 44 + bob); ctx.lineTo(sx + 14, sy - 44 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+}
+
+// ================== Makine çizimleri ==================
+const YEL = '#ffc21a', YEL2 = '#e89c00', YELD = '#a86a00', DARK = '#3b3a40', GLASS = '#a9ddff';
+function eyes(g, x, y, sp, look){
+  for (const s of [-1, 1]) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y + s * sp, 3.6, 0, 7); g.fill();
+    g.fillStyle = '#1c1c22'; g.beginPath(); g.arc(x + 1.2 + (look || 0), y + s * sp, 2, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.8, y + s * sp - .8, .7, 0, 7); g.fill();
+  }
+}
+function rrg(g, x, y, w, hh, r){ g.beginPath(); g.roundRect ? g.roundRect(x, y, w, hh, r) : g.rect(x, y, w, hh); }
+function heap(g, x, y, rx, ry, m){
+  const mt = domMat(m);
+  g.fillStyle = matCol(mt, .8); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill();
+  g.fillStyle = matCol(mt, 1.05); g.beginPath(); g.ellipse(x - rx * .15, y - ry * .2, rx * .7, ry * .62, 0, 0, 7); g.fill();
+  if (m.load[4] > .1) { g.fillStyle = '#f0913a'; g.fillRect(x - 3, y - 2, 3, 3); g.fillStyle = '#4fd1c5'; g.fillRect(x + 2, y + 1, 3, 3); }
+}
+function tracks(g, x0, x1, yo, wd, ph){
+  for (const s of [-1, 1]) {
+    g.fillStyle = DARK; rrg(g, x0, s > 0 ? yo : -yo - wd, x1 - x0, wd, wd / 2); g.fill();
+    g.fillStyle = '#56555c';
+    for (let k = 0; k < 9; k++) { const xx = x0 + ((k * 5 + ph) % (x1 - x0 - 2) + (x1 - x0 - 2)) % (x1 - x0 - 2) + 1; g.fillRect(xx, s > 0 ? yo + 1 : -yo - wd + 1, 2, wd - 2); }
+  }
+}
+function wheel(g, x, y, w, hh){ g.fillStyle = '#26262b'; rrg(g, x - w / 2, y - hh / 2, w, hh, 2); g.fill(); g.fillStyle = '#5a5a62'; g.fillRect(x - w / 2 + 2, y - 1, w - 4, 2); }
+
+function drawMachine(g, m, layer){
+  // layer 0: alt (gölge rengi), 1: üst
+  const id = m.id, L = layer;
+  const sh = (c) => L === 0 ? '#5c3f00' : c;
+  if (id === 'truck') {
+    const tip = m.animT === 'tip' && m.anim > 0 ? Math.sin((1 - m.anim / 1.1) * Math.PI) : 0;
+    if (L === 0) { wheel(g, 16, -13, 11, 5); wheel(g, 16, 13, 11, 5); wheel(g, -12, -13, 11, 5); wheel(g, -12, 13, 11, 5); wheel(g, -22, -13, 9, 5); wheel(g, -22, 13, 9, 5); }
+    g.fillStyle = L ? '#4a4a52' : '#2a2a30'; g.fillRect(-25, -9, 50, 18);
+    // kasa
+    g.save(); if (L) g.translate(-tip * 5, -tip * 8);
+    g.fillStyle = sh('#f2a71b'); rrg(g, -28, -13, 38, 26, 4); g.fill();
+    if (L) {
+      g.fillStyle = '#b8770e'; rrg(g, -25, -10, 32, 20, 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(-27, -12, 36, 3);
+      const f = total(m) / capOf(m); if (f > .02) heap(g, -9, 0, 6 + 10 * Math.min(1, f), 4 + 5 * Math.min(1, f), m);
+    }
+    g.restore();
+    // kabin
+    g.fillStyle = sh(YEL); rrg(g, 11, -12, 16, 24, 5); g.fill();
+    if (L) {
+      g.fillStyle = YEL2; g.fillRect(11, -12, 4, 24);
+      g.fillStyle = GLASS; rrg(g, 18, -10, 7, 20, 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(19, -9, 2, 8);
+      eyes(g, 21.5, 0, 4.6);
+      g.fillStyle = '#fff3b0'; g.fillRect(26, -11, 2, 4); g.fillRect(26, 7, 2, 4);
+    }
+  } else if (id === 'loader') {
+    const dig = m.animT === 'dig' && m.anim > 0 ? Math.sin((1 - m.anim / .55) * Math.PI) : 0;
+    const dmp = m.animT === 'dump' && m.anim > 0 ? Math.sin((1 - m.anim / .55) * Math.PI) : 0;
+    if (L === 0) { wheel(g, -11, -14, 14, 7); wheel(g, -11, 14, 14, 7); wheel(g, 11, -13, 11, 6); wheel(g, 11, 13, 11, 6); }
+    // arka kazıcı kol
+    g.fillStyle = sh(YEL2); g.fillRect(-26, -3, 10, 6); g.fillStyle = sh(DARK); g.fillRect(-29, -5, 4, 10);
+    g.fillStyle = sh(YEL); rrg(g, -18, -11, 32, 22, 5); g.fill();
+    if (L) {
+      g.fillStyle = YEL2; g.fillRect(-18, 7, 32, 4);
+      g.fillStyle = '#3a3a40'; g.fillRect(4, -7, 9, 14); g.fillStyle = '#666'; for (let k = 0; k < 3; k++) g.fillRect(5 + k * 3, -6, 1.5, 12);
+      g.fillStyle = YEL; rrg(g, -13, -9, 15, 18, 4); g.fill();
+      g.fillStyle = GLASS; rrg(g, -11, -7, 11, 14, 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-10, -6, 3, 6);
+      eyes(g, -4, 0, 3.8);
+    }
+    // kollar ve kepçe
+    const bx = 20 + dig * 4 + dmp * 2;
+    g.save(); if (L) g.translate(0, -dmp * 9 - dig * 2);
+    g.fillStyle = sh(YEL2); g.fillRect(8, -12, bx - 8, 3); g.fillRect(8, 9, bx - 8, 3);
+    g.fillStyle = sh('#8b8c92'); rrg(g, bx, -15, 9, 30, 3); g.fill();
+    if (L) {
+      g.fillStyle = '#6b6c72'; g.fillRect(bx, -15, 3, 30);
+      g.fillStyle = '#d9d9de'; for (let k = 0; k < 5; k++) g.fillRect(bx + 9, -13 + k * 6.2, 3, 3);
+      if (total(m) > .05) heap(g, bx + 4, 0, 5, 11, m);
+    }
+    g.restore();
+  } else if (id === 'dozer') {
+    if (L === 0) tracks(g, -19, 17, 9, 8, m.tread * .6);
+    g.fillStyle = sh(YEL); rrg(g, -16, -10, 30, 20, 4); g.fill();
+    if (L) {
+      g.fillStyle = YEL2; g.fillRect(-16, 6, 30, 4);
+      g.fillStyle = '#2f2f35'; g.fillRect(2, -6, 10, 12); g.fillStyle = '#58585f'; for (let k = 0; k < 3; k++) g.fillRect(3 + k * 3, -5, 1.5, 10);
+      g.fillStyle = '#444'; circ2(g, -2, -7, 2.2); g.fillStyle = '#222'; circ2(g, -2, -7, 1.2);
+      g.fillStyle = YEL; rrg(g, -15, -9, 14, 18, 4); g.fill();
+      g.fillStyle = GLASS; rrg(g, -13, -7, 10, 14, 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-12, -6, 3, 6);
+      eyes(g, -6.5, 0, 3.8);
+    }
+    const lift = m.blade ? 0 : 1;
+    g.save(); if (L) g.translate(lift * 2, -lift * 7);
+    g.fillStyle = sh(YELD); g.fillRect(12, -13, 9, 3); g.fillRect(12, 10, 9, 3);
+    g.fillStyle = sh('#e2a40c'); g.beginPath(); g.moveTo(19, -19); g.quadraticCurveTo(25, 0, 19, 19); g.lineTo(23, 19); g.quadraticCurveTo(29, 0, 23, -19); g.closePath(); g.fill();
+    if (L) {
+      g.fillStyle = '#8f8f96'; g.beginPath(); g.moveTo(23, -19); g.quadraticCurveTo(29, 0, 23, 19); g.lineTo(25, 19); g.quadraticCurveTo(31, 0, 25, -19); g.closePath(); g.fill();
+      const ld = total(m); if (ld > .05) heap(g, 31, 0, 4 + 4 * Math.min(1, ld / capOf(m)), 10 + 6 * Math.min(1, ld / capOf(m)), m);
+    }
+    g.restore();
+  } else if (id === 'exc') {
+    const an = m.anim > 0 ? 1 - m.anim / (m.animT === 'dig' ? .75 : .55) : 1;
+    const ext = m.animT === 'dig' && m.anim > 0 ? .75 + .25 * Math.sin(an * Math.PI) : 1;
+    const raise = m.anim > 0 ? (m.animT === 'dig' ? 1 - Math.sin(an * Math.PI) : .6 + .4 * Math.sin(an * Math.PI)) : .7;
+    if (L === 0) { tracks(g, -18, 18, 8, 9, m.tread * .6); g.fillStyle = '#2a2a30'; g.fillRect(-12, -9, 24, 18); }
+    g.save(); g.rotate(m.swing || 0);
+    g.fillStyle = sh(YEL); circ2(g, -2, 0, 14); g.fillStyle = sh(YEL); rrg(g, -16, -13, 26, 26, 7); g.fill();
+    if (L) {
+      g.fillStyle = '#3d3d45'; rrg(g, -19, -11, 7, 22, 3); g.fill();
+      g.fillStyle = YEL2; g.fillRect(-12, 8, 20, 5);
+      g.fillStyle = YEL; rrg(g, -3, -13, 13, 11, 3); g.fill();
+      g.fillStyle = GLASS; rrg(g, -1, -12, 10, 9, 2); g.fill();
+      eyes(g, 5, -7.5, 2.8);
+    }
+    // bom
+    const R = 54 * ext;
+    const lift = L ? 6 + raise * 14 : 0;
+    g.lineCap = 'round';
+    g.strokeStyle = sh(YELD); g.lineWidth = 8; g.beginPath(); g.moveTo(6, 5); g.lineTo(R * .55, 5 - lift * .0); g.stroke();
+    if (L) {
+      g.save();
+      g.strokeStyle = YELD; g.lineWidth = 8; g.beginPath(); g.moveTo(6, 5); g.lineTo(R * .55, 5); g.stroke();
+      g.strokeStyle = YEL; g.lineWidth = 6; g.beginPath(); g.moveTo(6, 4); g.lineTo(R * .55, 4); g.stroke();
+      g.strokeStyle = '#555'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 1); g.lineTo(R * .5, 1); g.stroke();
+      g.strokeStyle = YELD; g.lineWidth = 6; g.beginPath(); g.moveTo(R * .55, 5); g.lineTo(R - 4, 5); g.stroke();
+      g.strokeStyle = YEL; g.lineWidth = 4; g.beginPath(); g.moveTo(R * .55, 4); g.lineTo(R - 4, 4); g.stroke();
+      g.fillStyle = '#333'; circ2(g, R * .55, 5, 3);
+      g.fillStyle = '#7e7f86'; rrg(g, R - 6, -3, 11, 16, 3); g.fill();
+      g.fillStyle = '#d9d9de'; for (let k = 0; k < 4; k++) g.fillRect(R + 5, -2 + k * 4, 2.5, 2.5);
+      if (total(m) > .05) heap(g, R, 5, 5, 6, m);
+      g.restore();
+    }
+    g.restore();
+  }
+}
+function circ2(g, x, y, r){ g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function drawMachineAt(m){
+  const z = hAt(m.x, m.y) * HS;
+  ctx.save(); ctx.translate(m.x, m.y - z);
+  if (m.id === active) {
+    ctx.strokeStyle = 'rgba(255,230,90,' + (.5 + .3 * Math.sin(tNow * 6)) + ')'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 4, DEF[m.id].len * T * .62, DEF[m.id].len * T * .42, 0, 0, 7); ctx.stroke();
+  }
+  ctx.save(); ctx.translate(3, 5); ctx.rotate(m.a); ctx.fillStyle = 'rgba(0,0,0,.28)';
+  const d = DEF[m.id]; rr(-d.len * T / 2, -d.wid * T / 2, d.len * T, d.wid * T, 8); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.rotate(m.a); drawMachine(ctx, m, 0); ctx.restore();
+  ctx.save(); ctx.translate(0, -5); ctx.rotate(m.a); drawMachine(ctx, m, 1); ctx.restore();
+  ctx.restore();
+}
+function machineIcon(id, size, ang){
+  const c = document.createElement('canvas'); c.width = c.height = size * 2; const g = c.getContext('2d');
+  g.scale(size * 2 / 84, size * 2 / 84); g.translate(id === 'exc' ? 30 : 40, 46);
+  const m = {id, a:ang == null ? -.6 : ang, load:[0, 0, 0, 0, 0, 0], lvCap:0, blade:true, tread:0, anim:0, animT:'', swing:0};
+  g.save(); g.rotate(m.a); drawMachine(g, m, 0); g.restore();
+  g.save(); g.translate(0, -4); g.rotate(m.a); drawMachine(g, m, 1); g.restore();
+  return c;
+}
+
+// ================== Ses ==================
+let AC = null, eng = null;
+function initAudio(){
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 45; f.type = 'lowpass'; f.frequency.value = 320; g.gain.value = 0;
+    o.connect(f); f.connect(g); g.connect(AC.destination); o.start(); eng = {o, g};
+  } catch (e) {}
+}
+function beep(fr, dur, type, vol, slide){
+  if (!AC) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.type = type || 'square'; o.frequency.setValueAtTime(fr, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol || .08, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, fq){
+  if (!AC) return; const b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'lowpass'; f.frequency.value = fq || 900; g.gain.value = vol || .2;
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
+}
+function sfx(k){
+  if (k === 'coin') { beep(880, .12, 'square', .06); setTimeout(() => beep(1320, .2, 'square', .06), 90); }
+  else if (k === 'dig') noise(.35, .25, 700);
+  else if (k === 'dump') noise(.5, .22, 500);
+  else if (k === 'rock') { noise(.3, .35, 1500); beep(120, .2, 'triangle', .1); }
+  else if (k === 'tree') { noise(.4, .3, 1200); beep(200, .3, 'triangle', .06, 80); }
+  else if (k === 'click') beep(440, .07, 'square', .05);
+  else if (k === 'win') [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .18, 'square', .06), i * 110));
+  else if (k === 'buy') [660, 990].forEach((f, i) => setTimeout(() => beep(f, .15, 'square', .06), i * 90));
+}
+
+// ================== Arayüz ==================
+const $ = id => document.getElementById(id);
+let toastT = 0;
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('show'); toastT = 2.6; }
+let lastHud = '';
+function updHud(force){
+  $('mVal').textContent = money;
+  const M = MISSIONS[mi];
+  if (M) {
+    const g = Math.min(M.need, M.goal());
+    $('mT').textContent = '🎯 ' + M.t; $('mProg').textContent = g + '/' + M.need;
+    $('mBar').firstElementChild.style.width = (g / M.need * 100) + '%'; $('mDesc').textContent = M.d;
+    $('shopBtn').classList.toggle('flash', !!M.shop && money >= (M.t.includes('Dozer') ? DEF.dozer.price : DEF.exc.price));
+  } else {
+    $('mT').textContent = '⭐ Serbest Mod'; $('mProg').textContent = ''; $('mBar').firstElementChild.style.width = '100%';
+    $('mDesc').textContent = 'Tüm görevler bitti! Kazmaya, taşımaya devam et. Cevher ve çakıl en çok kazandırır. Mağazadan makinelerini geliştir.';
+    $('shopBtn').classList.remove('flash');
+  }
+  const key = Object.keys(ms).join() + active;
+  if (key !== lastHud || force) {
+    lastHud = key; const s = $('sel'); s.innerHTML = '';
+    for (const id of ORDER) {
+      if (!ms[id]) continue;
+      const b = document.createElement('button'); if (id === active) b.className = 'on';
+      b.appendChild(machineIcon(id, 58)); const l = document.createElement('b'); l.textContent = DEF[id].short; b.appendChild(l);
+      b.onpointerdown = e => { e.stopPropagation(); setActive(id); };
+      s.appendChild(b);
+    }
+  }
+}
+function setActive(id){ if (active !== id) { active = id; sfx('click'); updHud(true); } }
+function updAct(){
+  const m = ms[active], a = actionInfo(m);
+  $('actIcon').textContent = a.ic; $('actLbl').textContent = a.lb; $('act').classList.toggle('off', !a.ok);
+  const cap = capOf(m), ld = total(m), f = clamp(ld / cap, 0, 1);
+  $('ringFg').style.strokeDashoffset = 345.6 * (1 - f);
+  $('ringFg').style.stroke = f > .97 ? '#7dff6a' : '#fff';
+  let t = '';
+  if (m.id !== 'dozer' || ld > .05) t = (m.id === 'dozer' ? 'Bıçak' : m.id === 'truck' ? 'Kasa' : 'Kova') + ': ' + ld.toFixed(1) + ' / ' + cap.toFixed(1);
+  if (ld > .05) t += '<br>' + MATS[domMat(m)].n;
+  $('loadTxt').innerHTML = t;
+}
+
+function openShop(){
+  const L = $('shopList'); L.innerHTML = '';
+  for (const id of ORDER) {
+    const d = DEF[id], m = ms[id];
+    const card = document.createElement('div'); card.className = 'card';
+    card.appendChild(machineIcon(id, 84));
+    const inf = document.createElement('div'); inf.className = 'info';
+    inf.innerHTML = '<div class="nm">' + d.n + '</div><div class="ds">' + d.ds + '</div>';
+    const row = document.createElement('div'); row.className = 'row';
+    if (!m) {
+      const b = document.createElement('button'); b.className = 'btn g'; b.textContent = 'Satın Al  💰' + d.price; b.disabled = money < d.price;
+      b.onclick = () => { if (money < d.price) return; money -= d.price; const [x, y] = spawnPos(id); addMachine(id, x, y, -Math.PI / 2); active = id; sfx('buy'); toast(d.n + ' şantiyeye geldi!'); updHud(true); save(); openShop(); };
+      row.appendChild(b);
+    } else {
+      const o = document.createElement('span'); o.className = 'own'; o.textContent = '✓ Sahipsin'; inf.appendChild(o);
+      for (const [k, nm] of [['sp', 'Motor'], ['cap', id === 'dozer' ? 'Bıçak' : id === 'truck' ? 'Kasa' : 'Kova']]) {
+        const lv = k === 'sp' ? m.lvSp : m.lvCap, b = document.createElement('button'); b.className = 'btn';
+        const mul = 1 + ORDER.indexOf(id) * .3;
+        if (lv >= 3) { b.textContent = nm + ' MAKS'; b.disabled = true; }
+        else {
+          const pr = Math.round(UPG[k][lv] * mul); b.textContent = nm + ' Sv' + (lv + 1) + ' 💰' + pr; b.disabled = money < pr;
+          b.onclick = () => { if (money < pr) return; money -= pr; if (k === 'sp') m.lvSp++; else m.lvCap++; sfx('buy'); updHud(true); save(); openShop(); };
+        }
+        row.appendChild(b);
+      }
+    }
+    inf.appendChild(row); card.appendChild(inf); L.appendChild(card);
+  }
+  $('shop').classList.add('show');
+}
+
+// ================== Girdi ==================
+const joy = {id:null, bx:0, by:0, x:0, y:0, mag:0};
+const keys = {};
+cv.addEventListener('pointerdown', e => {
+  initAudio();
+  if (joy.id !== null) return;
+  joy.id = e.pointerId; joy.bx = e.clientX; joy.by = e.clientY; joy.x = joy.y = joy.mag = 0;
+  const J = $('joy'); J.style.display = 'block'; J.style.left = e.clientX + 'px'; J.style.top = e.clientY + 'px'; $('knob').style.transform = '';
+  $('hint').style.opacity = 0;
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.bx, dy = e.clientY - joy.by; const d = Math.hypot(dx, dy), mx = 52;
+  if (d > mx) { dx *= mx / d; dy *= mx / d; }
+  joy.x = dx / mx; joy.y = dy / mx; joy.mag = Math.min(1, d / mx);
+  $('knob').style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+});
+function endJoy(e){ if (e.pointerId !== joy.id) return; joy.id = null; joy.mag = 0; $('joy').style.display = 'none'; }
+addEventListener('pointerup', endJoy); addEventListener('pointercancel', endJoy);
+$('act').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); doAction(); });
+addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === ' ' || e.key === 'e') doAction(); if (e.key >= '1' && e.key <= '4') { const id = ORDER[+e.key - 1]; if (ms[id]) setActive(id); } });
+addEventListener('keyup', e => { keys[e.key] = 0; });
+$('shopBtn').onclick = () => { initAudio(); openShop(); };
+$('shopX').onclick = () => $('shop').classList.remove('show');
+$('shop').addEventListener('pointerdown', e => { if (e.target === $('shop')) $('shop').classList.remove('show'); });
+$('mission').onclick = () => $('mission').classList.toggle('open');
+$('doneB').onclick = () => { $('done').classList.remove('show'); updHud(true); if (MISSIONS[mi]) { $('mission').classList.add('open'); setTimeout(() => $('mission').classList.remove('open'), 6000); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save);
+
+// ================== Döngü ==================
+let last = 0, saveT = 0, hudT = 0;
+function step(ts){
+  const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; tNow += dt;
+  if (started) {
+    calcHV();
+    let jx = joy.x, jy = joy.y, mag = joy.mag;
+    const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), ky = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0);
+    if (kx || ky) { const l = Math.hypot(kx, ky); jx = kx / l; jy = ky / l; mag = 1; }
+    for (const k in ms) {
+      const m = ms[k], me = k === active;
+      drive(m, jx, jy, me ? mag : 0, dt);
+      if (m.id === 'dozer') { if (m.throttle) dozerWork(m, dt); if (m.rev && Math.abs(m.v) > 5) dozerDrop(m); }
+      if (m.anim > 0) m.anim = Math.max(0, m.anim - dt);
+    }
+    if (eng) { const m = ms[active]; const f = Math.abs(m.v) / DEF[m.id].sp; eng.o.frequency.value = 38 + f * 40 + (m.id === 'truck' ? 10 : 0); eng.g.gain.value = .012 + f * .03; }
+    const m = ms[active];
+    cam.x += (m.x - cam.x) * Math.min(1, dt * 4);
+    cam.y += (m.y - hAt(m.x, m.y) * HS - cam.y) * Math.min(1, dt * 4);
+    cam.x = clamp(cam.x, vw / 2 / Zm - T, W * T - vw / 2 / Zm + T);
+    cam.y = clamp(cam.y, vh / 2 / Zm - 3 * T, H * T - 4 * HS - vh / 2 / Zm + 2 * T);
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 220 * dt; if (p.z < 0) { p.z = 0; p.vx *= .5; p.vy *= .5; } if (p.life > p.max) parts.splice(i, 1); }
+    hudT -= dt; if (hudT <= 0) { hudT = .25; updHud(); updAct(); checkMission(); }
+    saveT += dt; if (saveT > 6) { saveT = 0; save(); }
+    if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
+    render(dt);
+  }
+  requestAnimationFrame(step);
+}
+
+// ================== Başlangıç ==================
+function drawLogo(){
+  const c = $('logoCv'), g = c.getContext('2d'); g.clearRect(0, 0, 480, 360);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(240, 300, 190, 34, 0, 0, 7); g.fill();
+  g.fillStyle = '#a8764a'; g.beginPath(); g.ellipse(240, 285, 185, 40, 0, 0, 7); g.fill();
+  g.fillStyle = '#c99260'; g.beginPath(); g.ellipse(225, 278, 140, 26, 0, 0, 7); g.fill();
+  g.fillStyle = '#b07a4a'; g.beginPath(); g.moveTo(330, 280); g.quadraticCurveTo(390, 200, 440, 282); g.fill();
+  g.fillStyle = '#ddb07c'; g.beginPath(); g.moveTo(350, 270); g.quadraticCurveTo(390, 215, 425, 272); g.fill();
+  g.save(); g.translate(200, 215); g.scale(4.2, 4.2);
+  const m = {id:'dozer', a:0, load:[3, 0, 0, 0, 0, 0], lvCap:0, blade:true, tread:0, anim:0, animT:'', swing:0};
+  g.save(); g.translate(2, 3); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 4, 24, 16, 0, 0, 7); g.fill(); g.restore();
+  g.save(); drawMachine(g, m, 0); g.restore(); g.save(); g.translate(0, -4); drawMachine(g, m, 1); g.restore();
+  g.restore();
+}
+function start(fresh){
+  if (fresh || !load()) newGame();
+  started = true; $('title').style.display = 'none'; calcHV();
+  const m = ms[active]; cam.x = m.x; cam.y = m.y;
+  updHud(true); updAct(); save();
+  if (mi === 0 && sold[1] === 0) { $('mission').classList.add('open'); setTimeout(() => $('mission').classList.remove('open'), 8000); }
+  else $('hint').style.opacity = 0;
+}
+initSprites(); resize(); drawLogo();
+if (localStorage.getItem(SAVE)) $('startB').textContent = 'Devam Et'; else $('reset').style.display = 'none';
+$('startB').onclick = () => { initAudio(); start(false); };
+$('reset').onclick = () => { if (confirm('Tüm ilerleme silinsin mi?')) { localStorage.removeItem(SAVE); initAudio(); start(true); } };
+requestAnimationFrame(step);
+window.G = {get sold2(){ return sold; }, ms, get ms2(){ return ms; }, doAction, setActive, h, zone, obj, MISSIONS, get mi(){ return mi; }, set mi(v){ mi = v; }, get money(){ return money; }, set money(v){ money = v; }, sold, joy, cam, start, keys};
+</script>
+</body>
+</html>
