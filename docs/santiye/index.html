@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Şantiye Ustası">
+<meta name="theme-color" content="#1d232b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Şantiye Ustası 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d232b;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.pre #acts,body.pre #gauge{display:none}
+.glass{background:rgba(18,22,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px}
+#money{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 8px);padding:7px 12px;font-weight:800;font-size:16px;color:#ffd54a;z-index:5}
+#job{position:fixed;left:calc(env(safe-area-inset-left) + 92px);top:calc(env(safe-area-inset-top) + 8px);width:min(340px,38vw);padding:7px 12px 9px;z-index:5;cursor:pointer}
+#jobT{font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#jobT span:first-child{overflow:hidden;text-overflow:ellipsis}
+#jobP{color:#ffd54a}
+#jobBar{height:6px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:5px;overflow:hidden}
+#jobBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb300,#ffd54a);transition:width .4s}
+#jobD{display:none;font-size:12px;line-height:1.35;color:#dfe6ee;margin-top:6px;white-space:normal}
+#job.open #jobD{display:block}
+#mach{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px;z-index:5}
+#mach button{line-height:1.15;font-size:10.5px!important;padding:4px 7px!important}
+#mach button,.tb{border:1px solid rgba(255,255,255,.16);background:rgba(18,22,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:700 11.5px -apple-system,system-ui,sans-serif;border-radius:12px;padding:6px 9px;min-width:44px;min-height:38px}
+#mach button.on{background:#ffb300;color:#1b1300;border-color:#ffd54a}
+#camB{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 56px);z-index:5;font-size:16px!important}
+.joy{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);width:136px;height:136px;border-radius:50%;background:rgba(18,22,28,.35);border:2px solid rgba(255,255,255,.28);z-index:4}
+#joyL{left:calc(env(safe-area-inset-left) + 22px)}
+#joyR{right:calc(env(safe-area-inset-right) + 22px)}
+.knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#b9c2cc);box-shadow:0 3px 10px rgba(0,0,0,.45);pointer-events:none}
+.jl{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);font-size:10.5px;font-weight:700;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 3px #000;display:none}
+.ax{position:absolute;font-size:10px;font-weight:800;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none}
+#acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;z-index:5}
+#acts button{border:none;border-radius:14px;padding:10px 14px;font:800 13px -apple-system,system-ui,sans-serif;background:linear-gradient(#ffd54a,#ffa000);color:#1b1300;box-shadow:0 3px 0 #9a6100;min-height:44px}
+#acts button.alt{background:linear-gradient(#e9eef3,#b8c3ce);box-shadow:0 3px 0 #6c7885}
+#gauge{position:fixed;right:calc(env(safe-area-inset-right) + 176px);bottom:calc(env(safe-area-inset-bottom) + 22px);width:150px;white-space:nowrap;padding:6px 9px;z-index:5;font-size:11px;font-weight:700}
+#gauge .bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:4px;overflow:hidden}
+#gauge .bar i{display:block;height:100%;width:0;background:#8bc34a}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-10px);opacity:0;transition:.3s;padding:9px 16px;font-weight:700;font-size:14px;z-index:9;pointer-events:none;text-align:center;max-width:70vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#rot{position:fixed;inset:0;z-index:50;background:#1d232b;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:700;font-size:18px}
+#rot div{font-size:64px;animation:rt 2s infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rot{display:flex}}
+#title{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(20,26,34,.55),rgba(20,26,34,.9))}
+#title .box{text-align:center;max-width:560px;padding:20px}
+#title h1{margin:0;font-size:42px;letter-spacing:.5px;color:#ffc107;text-shadow:0 3px 0 #8a5a00,0 8px 22px rgba(0,0,0,.5)}
+#title h1 small{display:block;font-size:15px;color:#e8edf2;letter-spacing:4px;text-shadow:none;margin-top:4px}
+#title p{color:#d7dee6;font-size:14px;line-height:1.45;margin:14px 0}
+.big{border:none;border-radius:16px;padding:13px 38px;font:800 18px -apple-system,system-ui,sans-serif;background:linear-gradient(#ffd54a,#ffa000);color:#1b1300;box-shadow:0 4px 0 #9a6100}
+#reset{display:block;margin:12px auto 0;background:none;border:none;color:rgba(255,255,255,.5);font-size:12px;text-decoration:underline}
+#done{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4)}
+#done.show{display:flex}
+#done .glass{padding:20px 30px;text-align:center}
+#done h3{margin:4px 0 6px;color:#ffd54a;font-size:22px}
+#help{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+#help.show{display:flex}
+#help .glass{max-width:560px;padding:16px 20px;font-size:13px;line-height:1.5;max-height:86vh;overflow:auto}
+#help h3{margin:0 0 6px;color:#ffd54a}
+#help b{color:#ffd54a}
+</style>
+</head>
+<body class="pre">
+<canvas id="cv"></canvas>
+<div id="money" class="glass">₺ <span id="mv">0</span></div>
+<div id="job" class="glass"><div id="jobT"><span id="jobN">Görev</span><span id="jobP"></span></div><div id="jobBar"><i></i></div><div id="jobD"></div></div>
+<div id="mach"></div>
+<button id="camB" class="tb" title="Kamera">🎥</button>
+<div id="joyL" class="joy"><div class="knob"></div><span class="ax" id="aLt" style="left:50%;top:6px;transform:translateX(-50%)"></span><span class="ax" id="aLb" style="left:50%;bottom:6px;transform:translateX(-50%)"></span><span class="ax" id="aLl" style="left:7px;top:50%;transform:translateY(-50%)"></span><span class="ax" id="aLr" style="right:7px;top:50%;transform:translateY(-50%)"></span></div>
+<div id="joyR" class="joy"><div class="knob"></div><span class="ax" id="aRt" style="left:50%;top:6px;transform:translateX(-50%)"></span><span class="ax" id="aRb" style="left:50%;bottom:6px;transform:translateX(-50%)"></span><span class="ax" id="aRl" style="left:7px;top:50%;transform:translateY(-50%)"></span><span class="ax" id="aRr" style="right:7px;top:50%;transform:translateY(-50%)"></span></div>
+<div id="acts"></div>
+<div id="gauge" class="glass"><span id="gT">Kepçe</span><div class="bar"><i id="gB"></i></div></div>
+<div id="toast" class="glass"></div>
+<div id="done"><div class="glass"><div style="font-size:44px">🏆</div><h3 id="dT"></h3><div id="dR" style="font-weight:800;font-size:17px"></div><br><button class="big" id="dB">Devam</button></div></div>
+<div id="help"><div class="glass">
+<h3>Nasıl oynanır?</h3>
+<b>Sol joystick:</b> Makineyi sürer. Ekskavatörde "Çalış" modundayken kuleyi döndürür ve bomu indirip kaldırır.<br>
+<b>Sağ joystick:</b> İş kolu. Ekskavatörde kolu (ileri-geri) ve kepçeyi (sola: kapat, sağa: aç) kumanda eder. Kamyonda damper, dozerde bıçak, yükleyicide kol ve kova.<br>
+<b>Kazmak:</b> Kepçenin dişleri aşağı bakacak şekilde bomu indir, kepçeyi toprağa göm. Sonra kolu kendine çekerken kepçeyi kapat. Dolan kepçeyi kaldır, kamyonun kasasının üstüne getir ve kepçeyi aç.<br>
+<b>Kamera:</b> Boş bir yere dokunup sürükle. İki parmakla yakınlaştır. 🎥 düğmesi görünümü değiştirir.<br>
+<b>Görevi</b> görmek için üstteki kutuya dokun.
+<br><br><button class="big" id="hB" style="padding:9px 26px;font-size:15px">Anladım</button></div></div>
+<div id="title"><div class="box">
+<h1>ŞANTİYE USTASI<small>3D İŞ MAKİNESİ SİMÜLATÖRÜ</small></h1>
+<p>Ekskavatörle temel kaz, kamyonla hafriyat taşı, dozerle yol düzle, yükleyiciyle kum sevk et. Toprak gerçekten kazılır, yığılır ve akar.</p>
+<button class="big" id="startB">Başla</button>
+<button id="reset">Baştan başla</button>
+</div></div>
+<div id="rot"><div>📱</div><br>Oynamak için telefonu yan çevir</div>
+<script>
+'use strict';
+// ====================== Matematik ======================
+const M4 = {
+  id(){ const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+  mul(a, b){ const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
+  T(x, y, z){ const m = M4.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  S(x, y, z){ const m = M4.id(); m[0] = x; m[5] = y; m[10] = z; return m; },
+  rx(a){ const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+  ry(a){ const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+  rz(a){ const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; },
+  persp(f, a, n, fa){ const m = new Float32Array(16), t = 1 / Math.tan(f / 2); m[0] = t / a; m[5] = t; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; },
+  look(e, c, u){
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    const m = new Float32Array(16);
+    m[0] = xx; m[1] = yx; m[2] = zx; m[4] = xy; m[5] = yy; m[6] = zy; m[8] = xz; m[9] = yz; m[10] = zz;
+    m[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); m[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); m[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); m[15] = 1; return m;
+  },
+  xp(m, x, y, z){ return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; },
+  xd(m, x, y, z){ return [m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z]; },
+  inv(m){ // rijit dönüşüm tersi
+    const o = M4.id();
+    o[0] = m[0]; o[1] = m[4]; o[2] = m[8]; o[4] = m[1]; o[5] = m[5]; o[6] = m[9]; o[8] = m[2]; o[9] = m[6]; o[10] = m[10];
+    o[12] = -(m[0] * m[12] + m[1] * m[13] + m[2] * m[14]); o[13] = -(m[4] * m[12] + m[5] * m[13] + m[6] * m[14]); o[14] = -(m[8] * m[12] + m[9] * m[13] + m[10] * m[14]);
+    return o;
+  },
+};
+const chain = (...ms) => ms.reduce((a, b) => M4.mul(a, b));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function hash2(x, y){ let q = (x * 374761393 + y * 668265263) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y){ const x0 = Math.floor(x), y0 = Math.floor(y), tx = x - x0, ty = y - y0, u = tx * tx * (3 - 2 * tx), v = ty * ty * (3 - 2 * ty); const a = hash2(x0, y0), b = hash2(x0 + 1, y0), c = hash2(x0, y0 + 1), d = hash2(x0 + 1, y0 + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function fbm(x, y){ return vnoise(x, y) * .55 + vnoise(x * 2.1 + 5, y * 2.1 + 3) * .3 + vnoise(x * 4.3 + 9, y * 4.3 + 1) * .15; }
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ====================== WebGL ======================
+const cv = document.getElementById('cv');
+const gl = cv.getContext('webgl', {antialias:true, alpha:false, powerPreference:'high-performance'});
+if (!gl) document.body.innerHTML = '<p style="padding:30px">Bu cihaz WebGL desteklemiyor.</p>';
+function shader(t, src){ const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+function program(vs, fs){
+  const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, a = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); }
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+  return {p, u, a};
+}
+const P_HEAD = 'precision highp float;\n';
+const LIGHT = `
+uniform vec3 uSun, uEye, uFogC; uniform float uFogD;
+vec3 light(vec3 col, vec3 n, vec3 w, float spec){
+  float l = max(dot(n, uSun), 0.);
+  vec3 amb = mix(vec3(.34,.30,.26), vec3(.50,.58,.70), n.y * .5 + .5);
+  vec3 v = normalize(uEye - w); vec3 h = normalize(uSun + v);
+  float sp = pow(max(dot(n, h), 0.), 10. + spec * 90.) * spec;
+  vec3 c = col * (amb * .78 + vec3(1., .95, .86) * l * .95) + vec3(1., .97, .9) * sp * l * .8;
+  float f = 1. - exp(-length(uEye - w) * uFogD);
+  return mix(c, uFogC, clamp(f, 0., 1.));
+}`;
+const NOISE = `
+float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float nz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hsh(i), hsh(i + vec2(1., 0.)), f.x), mix(hsh(i + vec2(0., 1.)), hsh(i + vec2(1., 1.)), f.x), f.y); }`;
+const progTerr = program(`
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec4 aMat;
+uniform mat4 uVP; varying vec3 vP, vN; varying vec4 vM;
+void main(){ vP = aPos; vN = aNrm; vM = aMat; gl_Position = uVP * vec4(aPos, 1.); }`,
+P_HEAD + LIGHT + NOISE + `
+varying vec3 vP, vN; varying vec4 vM;
+uniform vec4 uZ[4]; uniform vec4 uZC[4]; uniform float uZY, uT;
+void main(){
+  vec3 n = normalize(vN); vec2 p = vP.xz;
+  float n1 = nz(p * .09), n2 = nz(p * .7), n3 = nz(p * 3.1), n4 = nz(p * 11.), n5 = nz(p * 29.);
+  vec3 grass = mix(vec3(.27,.36,.13), vec3(.43,.47,.20), n1) * (.82 + .3 * n2) * (.86 + .22 * n4);
+  grass = mix(grass, vec3(.47,.42,.24), smoothstep(.55,.8,n2) * .45);
+  vec3 dirt = mix(vec3(.40,.29,.19), vec3(.50,.38,.26), n2) * (.78 + .3 * n3) * (.9 + .16 * n5);
+  vec3 fresh = mix(vec3(.25,.17,.10), vec3(.34,.23,.14), n3) * (.7 + .45 * n4) * (.85 + .2 * n5);
+  vec3 sand = mix(vec3(.78,.66,.45), vec3(.86,.75,.55), n2) * (.9 + .12 * n4) * (.95 + .07 * n5);
+  vec3 grav = mix(vec3(.47,.45,.41), vec3(.63,.61,.57), n4) * (.75 + .35 * n5);
+  float g = vM.x * smoothstep(.42, .22, 1. - n.y), s = vM.y, r = vM.z, fr = vM.w;
+  float d = max(0., 1. - g - s - r);
+  vec3 col = grass * g + sand * s + grav * r + mix(dirt, fresh, fr) * d;
+  col *= .93 + .12 * smoothstep(.0, .5, n.y - .6);
+  for (int k = 0; k < 4; k++) {
+    vec4 z = uZ[k];
+    if (p.x > z.x && p.x < z.z && p.y > z.y && p.y < z.w) {
+      float e = min(min(p.x - z.x, z.z - p.x), min(p.y - z.y, z.w - p.y));
+      float dash = step(.35, fract((p.x + p.y) * .5));
+      float ln = (1. - smoothstep(.2, .3, e)) * mix(.55, 1., dash);
+      col = mix(col, uZC[k].rgb, ln * .92);
+      col = mix(col, uZC[k].rgb, uZC[k].a * (1. - ln) * (.10 + .06 * sin(uT * 3.)));
+      if (k == 0 && vP.y < uZY) col = mix(col, vec3(.35, .75, .35), .28);
+    }
+  }
+  gl_FragColor = vec4(light(col, n, vP, .04 + fr * .12), 1.);
+}`);
+const progMesh = program(`
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec4 aCol;
+uniform mat4 uVP, uM; varying vec3 vN, vW, vL; varying vec4 vC;
+void main(){ vec4 w = uM * vec4(aPos, 1.); vW = w.xyz; vL = aPos; vN = mat3(uM) * aNrm; vC = aCol; gl_Position = uVP * w; }`,
+P_HEAD + LIGHT + NOISE + `
+varying vec3 vN, vW, vL; varying vec4 vC; uniform float uStripe; uniform vec4 uTint;
+void main(){
+  vec3 n = normalize(vN); vec3 col = mix(vC.rgb, uTint.rgb, uTint.a);
+  if (uStripe > -999.) col *= .62 + .45 * step(.45, fract((vL.z + uStripe) * 3.2));
+  if (uTint.a > .5) col *= .75 + .4 * nz(vL.xz * 9. + vL.y * 5.);
+  gl_FragColor = vec4(light(col, n, vW, vC.a), 1.);
+}`);
+const progPart = program(`
+attribute vec3 aPos; attribute vec4 aCol; attribute vec2 aSz;
+uniform mat4 uVP; uniform float uScale; varying vec4 vC;
+void main(){ vec4 p = uVP * vec4(aPos, 1.); gl_Position = p; gl_PointSize = clamp(aSz.x * uScale / p.w, 1., 120.); vC = vec4(aCol.rgb, aSz.y); }`,
+P_HEAD + `varying vec4 vC;
+void main(){ vec2 q = gl_PointCoord - .5; float d = length(q); if (d > .5) discard; float sh = 1. - (q.x + q.y) * .5;
+  float a = vC.a < .99 ? vC.a * (1. - d * 2.) : 1.; gl_FragColor = vec4(vC.rgb * (.75 + .3 * sh), a); }`);
+const progSky = program(`
+attribute vec2 aPos; varying vec2 vP; void main(){ vP = aPos; gl_Position = vec4(aPos, .9999, 1.); }`,
+P_HEAD + `varying vec2 vP; uniform vec3 uF, uR, uU, uSun, uFogC; uniform vec2 uK;
+void main(){ vec3 d = normalize(uF + uR * vP.x * uK.x + uU * vP.y * uK.y);
+  float y = d.y; vec3 zen = vec3(.30,.52,.80), hor = uFogC;
+  vec3 c = mix(hor, zen, pow(clamp(y, 0., 1.), .55));
+  float s = max(dot(d, uSun), 0.); c += vec3(1., .85, .6) * pow(s, 60.) * .8 + vec3(1., .9, .7) * pow(s, 6.) * .12;
+  if (y < 0.) c = uFogC;
+  gl_FragColor = vec4(c, 1.); }`);
+const progShad = program(`
+attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying float vA;
+void main(){ vA = aA; gl_Position = uVP * vec4(aPos, 1.); }`,
+P_HEAD + `varying float vA; void main(){ gl_FragColor = vec4(0., 0., 0., vA); }`);
+
+// ====================== Geometri oluşturucu ======================
+class GB {
+  constructor(){ this.list = []; this.startChunk(); }
+  startChunk(){ this.v = []; this.i = []; this.n = 0; this.list.push({v:this.v, i:this.i}); }
+  ensure(k){ if (this.n + k > 60000) this.startChunk(); }
+  vert(p, nn, c){ this.v.push(p[0], p[1], p[2], nn[0], nn[1], nn[2], c[0], c[1], c[2], c[3] || 0); return this.n++; }
+  tri(m, a, b, c, col){
+    this.ensure(3);
+    const A = M4.xp(m, ...a), B = M4.xp(m, ...b), C = M4.xp(m, ...c);
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz2 = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz2) || 1; const nn = [nx / l, ny / l, nz2 / l];
+    const i0 = this.vert(A, nn, col), i1 = this.vert(B, nn, col), i2 = this.vert(C, nn, col); this.i.push(i0, i1, i2);
+  }
+  quad(m, a, b, c, d, col){ this.tri(m, a, b, c, col); this.tri(m, a, c, d, col); }
+  box(m, w, h, d, col){
+    const x = w / 2, y = h / 2, z = d / 2;
+    const P = [[-x, -y, -z], [x, -y, -z], [x, y, -z], [-x, y, -z], [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]];
+    const F = [[4, 5, 6, 7], [1, 0, 3, 2], [5, 1, 2, 6], [0, 4, 7, 3], [7, 6, 2, 3], [0, 1, 5, 4]];
+    for (const f of F) this.quad(m, P[f[0]], P[f[1]], P[f[2]], P[f[3]], col);
+  }
+  cyl(m, r, len, seg, col, r2){ // Z ekseni boyunca, ortalı
+    r2 = r2 == null ? r : r2; this.ensure(seg * 12);
+    const z0 = -len / 2, z1 = len / 2;
+    for (let k = 0; k < seg; k++) {
+      const a0 = k / seg * Math.PI * 2, a1 = (k + 1) / seg * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const n0 = M4.xd(m, c0, s0, 0), n1 = M4.xd(m, c1, s1, 0);
+      const A = M4.xp(m, c0 * r, s0 * r, z0), B = M4.xp(m, c1 * r, s1 * r, z0), C = M4.xp(m, c1 * r2, s1 * r2, z1), D = M4.xp(m, c0 * r2, s0 * r2, z1);
+      const i0 = this.vert(A, n0, col), i1 = this.vert(B, n1, col), i2 = this.vert(C, n1, col), i3 = this.vert(D, n0, col);
+      this.i.push(i0, i2, i1, i0, i3, i2);
+      this.tri(m, [0, 0, z1], [c0 * r2, s0 * r2, z1], [c1 * r2, s1 * r2, z1], col);
+      this.tri(m, [0, 0, z0], [c1 * r, s1 * r, z0], [c0 * r, s0 * r, z0], col);
+    }
+  }
+  cone(m, r, h, seg, col){ for (let k = 0; k < seg; k++) { const a0 = k / seg * 6.2832, a1 = (k + 1) / seg * 6.2832; this.tri(m, [Math.cos(a0) * r, 0, Math.sin(a0) * r], [0, h, 0], [Math.cos(a1) * r, 0, Math.sin(a1) * r], col); this.tri(m, [Math.cos(a1) * r, 0, Math.sin(a1) * r], [0, 0, 0], [Math.cos(a0) * r, 0, Math.sin(a0) * r], col); } }
+  blob(m, rx, ry, rz, col, jit, det){
+    const t = (1 + Math.sqrt(5)) / 2;
+    let V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(v => { const l = Math.hypot(...v); return v.map(q => q / l); });
+    let F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    for (let s = 0; s < (det || 1); s++) {
+      const nf = [], cache = {};
+      const mid = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (cache[k] != null) return cache[k]; const v = V[a].map((q, i) => (q + V[b][i]) / 2); const l = Math.hypot(...v); V.push(v.map(q => q / l)); return cache[k] = V.length - 1; };
+      for (const [a, b, c] of F) { const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); nf.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
+      F = nf;
+    }
+    const W = V.map((v, i) => { const j = 1 + (jit || 0) * (hash2(i * 7 + 3, (rx * 100) | 0) - .5); return [v[0] * rx * j, v[1] * ry * j, v[2] * rz * j]; });
+    for (const [a, b, c] of F) this.tri(m, W[a], W[c], W[b], col);
+  }
+  build(){
+    return this.list.filter(c => c.i.length).map(c => {
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(c.v), gl.STATIC_DRAW);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(c.i), gl.STATIC_DRAW);
+      return {vb, ib, cnt:c.i.length};
+    });
+  }
+}
+function mesh(fn){ const g = new GB(); fn(g); return g.build(); }
+
+// ====================== Arazi ======================
+const S = 0.75, NV = 161, HALF = 60, V = NV * NV;
+let H = new Float32Array(V), Bs = new Float32Array(V), MG = new Float32Array(V), MSd = new Float32Array(V), MR = new Float32Array(V), MF = new Float32Array(V);
+const vi = (gx, gz) => gz * NV + gx;
+const ZONES = [
+  {r:[-5, -14.5, 0, -10], c:[1, .45, .05]},    // temel
+  {r:[19, 15, 30, 26], c:[1, .82, .1]},       // döküm
+  {r:[-29, -4, -18, 18], c:[.2, .6, 1]},      // yol
+  {r:[-29, -30, -19, -20], c:[.9, .9, .95]},  // beton santrali
+];
+const inR = (r, x, z) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
+function genTerrain(){
+  for (let gz = 0; gz < NV; gz++) for (let gx = 0; gx < NV; gx++) {
+    const i = vi(gx, gz), x = -HALF + gx * S, z = -HALF + gz * S;
+    const ed = Math.max(Math.abs(x), Math.abs(z)), r = Math.hypot(x, z);
+    let h = (fbm(x * .03, z * .03) - .5) * 1.6 + (fbm(x * .12 + 4, z * .12) - .5) * .35;
+    const site = sstep(36, 29, ed);
+    h = lerp(h, h * .22, site);
+    h += sstep(40, 58, r) * (5 + 7 * fbm(x * .05 + 7, z * .05 + 2));
+    let g = 1, s = 0, gr = 0;
+    g = 1 - site * .75 * sstep(.35, .6, fbm(x * .08 + 11, z * .08 + 5));
+    // çakıl yol
+    const road = Math.max(sstep(3.2, 2.2, Math.abs(x - 2)) * sstep(4, 6, z), sstep(3.2, 2.2, Math.abs(z - 8)) * sstep(1, 3, x) * sstep(26, 24, x));
+    if (road > 0) { gr = Math.max(gr, road); g *= 1 - road; h = lerp(h, h * .3, road); }
+    // kum yığını
+    const ds = Math.hypot(x - 18, z + 14);
+    if (ds < 6.5) { h += 3.6 * Math.pow(Math.max(0, 1 - ds / 6.2), 1.2); s = sstep(6.6, 5.6, ds); g *= 1 - s; }
+    // döküm ve santral zemini
+    if (inR([18, 14, 31, 27], x, z)) g *= .2;
+    if (inR([-30, -31, -18, -19], x, z)) { gr = Math.max(gr, .6); g *= .2; }
+    Bs[i] = h;
+    // yol alanında tümsekler
+    if (inR(ZONES[2].r, x, z)) {
+      const ez = Math.min(x + 29, -18 - x, z + 4, 18 - z);
+      h += (fbm(x * .3 + 3, z * .3 + 8) - .47) * 3.2 * sstep(0, 1.5, ez);
+      g = .05;
+    }
+    H[i] = h; MG[i] = clamp(g, 0, 1); MSd[i] = s; MR[i] = gr; MF[i] = 0;
+  }
+  for (let i = 0; i < V; i++) if (!inR(ZONES[2].r, -HALF + (i % NV) * S, -HALF + ((i / NV) | 0) * S)) Bs[i] = H[i];
+}
+function hAt(x, z){
+  const fx = clamp((x + HALF) / S, 0, NV - 1.001), fz = clamp((z + HALF) / S, 0, NV - 1.001), x0 = fx | 0, z0 = fz | 0, tx = fx - x0, tz = fz - z0;
+  const a = H[vi(x0, z0)], b = H[vi(x0 + 1, z0)], c = H[vi(x0, z0 + 1)], d = H[vi(x0 + 1, z0 + 1)];
+  return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz;
+}
+const TD = new Float32Array(V * 10);
+let terrVB, terrIB, terrCnt, dirtyR0 = 1e9, dirtyR1 = -1;
+function writeRows(r0, r1){
+  r0 = Math.max(0, r0); r1 = Math.min(NV - 1, r1);
+  for (let gz = r0; gz <= r1; gz++) for (let gx = 0; gx < NV; gx++) {
+    const i = vi(gx, gz), o = i * 10;
+    const hl = H[vi(Math.max(0, gx - 1), gz)], hr = H[vi(Math.min(NV - 1, gx + 1), gz)], hu = H[vi(gx, Math.max(0, gz - 1))], hd = H[vi(gx, Math.min(NV - 1, gz + 1))];
+    let nx = hl - hr, ny = 2 * S, nz = hu - hd; const l = Math.hypot(nx, ny, nz);
+    TD[o] = -HALF + gx * S; TD[o + 1] = H[i]; TD[o + 2] = -HALF + gz * S;
+    TD[o + 3] = nx / l; TD[o + 4] = ny / l; TD[o + 5] = nz / l;
+    TD[o + 6] = MG[i]; TD[o + 7] = MSd[i]; TD[o + 8] = MR[i]; TD[o + 9] = MF[i];
+  }
+  return [r0, r1];
+}
+function initTerrainGL(){
+  writeRows(0, NV - 1);
+  terrVB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, terrVB); gl.bufferData(gl.ARRAY_BUFFER, TD, gl.DYNAMIC_DRAW);
+  const idx = new Uint16Array((NV - 1) * (NV - 1) * 6); let k = 0;
+  for (let gz = 0; gz < NV - 1; gz++) for (let gx = 0; gx < NV - 1; gx++) { const a = vi(gx, gz), b = a + 1, c = a + NV, d = c + 1; idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d; }
+  terrIB = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrIB); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); terrCnt = k;
+}
+function markDirty(gz0, gz1){ dirtyR0 = Math.min(dirtyR0, gz0 - 1); dirtyR1 = Math.max(dirtyR1, gz1 + 1); }
+function flushTerrain(){
+  if (dirtyR1 < 0) return;
+  const [r0, r1] = writeRows(dirtyR0, dirtyR1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, terrVB); gl.bufferSubData(gl.ARRAY_BUFFER, r0 * NV * 40, TD.subarray(r0 * NV * 10, (r1 + 1) * NV * 10));
+  dirtyR0 = 1e9; dirtyR1 = -1;
+}
+// kayma bölgesi
+let rlx = null;
+function touchRelax(gx0, gz0, gx1, gz1){
+  if (!rlx) rlx = {x0:gx0, z0:gz0, x1:gx1, z1:gz1, t:3};
+  else { rlx.x0 = Math.min(rlx.x0, gx0); rlx.z0 = Math.min(rlx.z0, gz0); rlx.x1 = Math.max(rlx.x1, gx1); rlx.z1 = Math.max(rlx.z1, gz1); rlx.t = 3; }
+}
+const MAXD = S * Math.tan(37 * Math.PI / 180);
+function relaxStep(){
+  if (!rlx) return;
+  const x0 = Math.max(1, rlx.x0 - 2), x1 = Math.min(NV - 2, rlx.x1 + 2), z0 = Math.max(1, rlx.z0 - 2), z1 = Math.min(NV - 2, rlx.z1 + 2);
+  let moved = 0;
+  for (let it = 0; it < 2; it++) for (let gz = z0; gz <= z1; gz++) for (let gx = x0; gx <= x1; gx++) {
+    const i = vi(gx, gz);
+    for (const j of [i + 1, i - 1, i + NV, i - NV]) {
+      const d = H[i] - H[j];
+      if (d > MAXD) {
+        const m = (d - MAXD) * .3; H[i] -= m; H[j] += m; moved += m;
+        const w = Math.min(1, m * 2);
+        MG[j] *= 1 - w; MSd[j] = lerp(MSd[j], MSd[i], w); MR[j] = lerp(MR[j], MR[i], w); MF[j] = lerp(MF[j], Math.max(MF[i], .7), w);
+      }
+    }
+  }
+  if (moved > .0005) { markDirty(z0, z1); rlx.t = 3; } else if (--rlx.t <= 0) rlx = null;
+}
+// toprak kesme: (x,z) etrafında yüksekliği y'ye indir; en fazla maxV m³
+function cutTo(x, z, y, rad, maxV, cup){
+  if (maxV <= 0) return null;
+  const gx0 = Math.max(1, Math.floor((x - rad + HALF) / S)), gx1 = Math.min(NV - 2, Math.ceil((x + rad + HALF) / S));
+  const gz0 = Math.max(1, Math.floor((z - rad + HALF) / S)), gz1 = Math.min(NV - 2, Math.ceil((z + rad + HALF) / S));
+  const take = [], A = S * S; let tot = 0, ms = [0, 0, 0];
+  for (let gz = gz0; gz <= gz1; gz++) for (let gx = gx0; gx <= gx1; gx++) {
+    const px = -HALF + gx * S, pz = -HALF + gz * S, d = Math.hypot(px - x, pz - z); if (d > rad) continue;
+    const i = vi(gx, gz), ty = y + (cup ? (d / rad) * (d / rad) * cup : 0);
+    if (H[i] > ty) { const dv = (H[i] - ty) * A; take.push([i, ty, dv]); tot += dv; }
+  }
+  if (tot < 1e-5) return null;
+  const f = Math.min(1, maxV / tot);
+  for (const [i, ty, dv] of take) {
+    const dh = (H[i] - ty) * f; H[i] -= dh;
+    const v = dh * A; const sd = MSd[i], rr = MR[i];
+    ms[1] += v * sd; ms[2] += v * rr; ms[0] += v * (1 - sd - rr);
+    MG[i] = 0; MF[i] = 1;
+    if (H[i] < Bs[i] - .15) { MSd[i] *= .5; MR[i] *= .5; }
+  }
+  markDirty(gz0, gz1); touchRelax(gx0, gz0, gx1, gz1);
+  return {v:tot * f, m:ms};
+}
+function addVol(x, z, vol, rad, mat){
+  const gx0 = Math.max(1, Math.floor((x - rad + HALF) / S)), gx1 = Math.min(NV - 2, Math.ceil((x + rad + HALF) / S));
+  const gz0 = Math.max(1, Math.floor((z - rad + HALF) / S)), gz1 = Math.min(NV - 2, Math.ceil((z + rad + HALF) / S));
+  const ws = []; let sw = 0;
+  for (let gz = gz0; gz <= gz1; gz++) for (let gx = gx0; gx <= gx1; gx++) {
+    const px = -HALF + gx * S, pz = -HALF + gz * S, d2 = (px - x) ** 2 + (pz - z) ** 2; if (d2 > rad * rad) continue;
+    const w = Math.exp(-d2 / (rad * rad * .35)); ws.push([vi(gx, gz), w]); sw += w;
+  }
+  if (!sw) return;
+  for (const [i, w] of ws) {
+    const dh = vol * (w / sw) / (S * S); H[i] += dh;
+    const k = Math.min(1, dh * 4);
+    MG[i] *= 1 - k; MF[i] = lerp(MF[i], 1, k);
+    MSd[i] = lerp(MSd[i], mat === 1 ? 1 : 0, k); MR[i] = lerp(MR[i], mat === 2 ? 1 : 0, k);
+  }
+  markDirty(gz0, gz1); touchRelax(gx0, gz0, gx1, gz1);
+}
+// taze toprağın zamanla kuruması
+let dryT = 0;
+function dryStep(dt){
+  dryT += dt; if (dryT < 2) return; dryT = 0;
+  let any = false;
+  for (let i = 0; i < V; i++) if (MF[i] > .35) { MF[i] -= .004; any = true; }
+  if (any) markDirty(0, NV - 1);
+}
+
+// ====================== Statik dünya ======================
+const colliders = [];
+let worldMesh;
+function buildWorld(){
+  seed = 11;
+  worldMesh = mesh(g => {
+    // ağaçlar
+    for (let k = 0; k < 170; k++) {
+      const a = rand() * 6.283, r = 37 + rand() * 22;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.abs(x - 2) < 5 && z > 30) continue;
+      const y = hAt(x, z), sc = .8 + rand() * .6;
+      const m = chain(M4.T(x, y, z), M4.ry(rand() * 6), M4.S(sc, sc, sc));
+      if (rand() < .55) {
+        g.cyl(chain(m, M4.T(0, 1.2, 0), M4.rx(Math.PI / 2)), .18, 2.4, 6, [.32, .22, .14, 0]);
+        const cc = [.16 + rand() * .06, .30 + rand() * .08, .16, 0];
+        g.cone(chain(m, M4.T(0, 1.6, 0)), 2.1, 3.4, 8, cc); g.cone(chain(m, M4.T(0, 3.3, 0)), 1.6, 2.9, 8, cc.map((v, i) => i < 3 ? v * 1.12 : 0)); g.cone(chain(m, M4.T(0, 4.9, 0)), 1.0, 2.2, 7, cc.map((v, i) => i < 3 ? v * 1.25 : 0));
+      } else {
+        g.cyl(chain(m, M4.T(0, 1.3, 0), M4.rx(Math.PI / 2)), .22, 2.6, 6, [.36, .26, .17, 0], .16);
+        const cc = [.28 + rand() * .1, .40 + rand() * .1, .15 + rand() * .05, 0];
+        g.blob(chain(m, M4.T(0, 3.6, 0)), 2.2, 1.9, 2.2, cc, .3, 1);
+        g.blob(chain(m, M4.T(.9, 4.4, .4)), 1.4, 1.2, 1.4, cc.map((v, i) => i < 3 ? v * 1.15 : 0), .3, 1);
+      }
+      colliders.push({x, z, r:.6});
+    }
+    // çit
+    const fence = (x0, z0, x1, z1) => {
+      const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3);
+      for (let k = 0; k <= n; k++) {
+        const x = lerp(x0, x1, k / n), z = lerp(z0, z1, k / n), y = hAt(x, z);
+        g.box(M4.T(x, y + 1, z), .1, 2, .1, [.6, .62, .65, .4]);
+        g.box(M4.T(x, y - .05, z), .5, .18, .25, [.75, .75, .72, 0]);
+        if (k < n) {
+          const xm = lerp(x0, x1, (k + .5) / n), zm = lerp(z0, z1, (k + .5) / n), ym = hAt(xm, zm);
+          const m = chain(M4.T(xm, ym + 1.05, zm), M4.ry(Math.atan2(x1 - x0, z1 - z0)));
+          g.box(m, .03, 1.8, 3, [.55, .58, .6, .3]);
+          if (k % 2 === 0) g.box(chain(m, M4.T(.03, .1, 0)), .02, .7, 2.2, [.95, .45, .1, .1]);
+        }
+      }
+    };
+    fence(-33, -33, 33, -33); fence(33, -33, 33, 33); fence(-33, 33, -1, 33); fence(5, 33, 33, 33); fence(-33, -33, -33, 33);
+    // konteyner ofis
+    const ox = 8, oz = 24, oy = hAt(ox, oz);
+    g.box(M4.T(ox, oy + 1.35, oz), 6, 2.6, 2.5, [.92, .93, .95, .1]);
+    g.box(M4.T(ox, oy + 2.7, oz), 6.2, .12, 2.7, [.2, .35, .6, .2]);
+    for (const wx of [-1.8, .6, 2.0]) g.box(M4.T(ox + wx, oy + 1.6, oz - 1.27), 1.0, .8, .05, [.15, .25, .35, .9]);
+    g.box(M4.T(ox - .6, oy + 1.1, oz - 1.27), .9, 2, .05, [.3, .35, .4, .2]);
+    colliders.push({x:ox - 2, z:oz, r:1.6}, {x:ox + 2, z:oz, r:1.6});
+    g.box(M4.T(ox + 4.5, oy + 1.2, oz), 1.2, 2.4, 1.2, [.15, .45, .85, .2]); colliders.push({x:ox + 4.5, z:oz, r:.9});
+    // borular
+    for (let k = 0; k < 5; k++) { const px = -12, pz = 26 + (k % 3) * .9, py = hAt(px, pz) + .45 + (k > 2 ? .78 : 0); g.cyl(chain(M4.T(px, py, pz + (k > 2 ? .45 : 0)), M4.ry(Math.PI / 2)), .42, 6, 12, [.85, .5, .15, .2]); }
+    colliders.push({x:-14, z:27, r:1.5}, {x:-10, z:27, r:1.5});
+    // dubalar
+    for (const [cx, cz] of [[-6, -8.5], [1, -8.5], [-6, -16], [1, -16], [17, 13], [32, 13], [17, 28], [32, 28]]) { const y = hAt(cx, cz); g.cone(M4.T(cx, y, cz), .28, .75, 10, [1, .35, .05, .1]); g.cyl(chain(M4.T(cx, y + .4, cz), M4.rx(Math.PI / 2)), .17, .12, 10, [1, 1, 1, .1], .14); }
+    // beton santrali
+    const sx = -24, sz = -25.5, sy = hAt(sx, sz);
+    for (const k of [-1, 1]) {
+      const bx = sx + k * 3.4, by = sy;
+      for (const [lx, lz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.box(M4.T(bx + lx * 1.1, by + 2.5, sz - 7 + lz * 1.1), .2, 5, .2, [.5, .5, .5, .3]);
+      g.cyl(chain(M4.T(bx, by + 8.5, sz - 7), M4.rx(Math.PI / 2)), 1.7, 7, 16, [.82, .84, .86, .5]);
+      g.cone(chain(M4.T(bx, by + 5.0, sz - 7), M4.rx(Math.PI)), 1.7, 1.6, 16, [.72, .73, .75, .4]);
+      colliders.push({x:bx, z:sz - 7, r:2});
+    }
+    g.box(M4.T(sx, sy + 1.5, sz - 3), 4, 3, 2, [.35, .38, .42, .2]);
+    g.box(M4.T(sx, sy + 2.2, sz + 5.3), 9, .4, .3, [.95, .8, .1, .1]);
+    // tabelalar
+    const sign = (x, z, col) => { const y = hAt(x, z); g.box(M4.T(x, y + 1.2, z), .12, 2.4, .12, [.4, .4, .4, .3]); g.box(M4.T(x, y + 2.4, z), 1.8, .9, .08, col); };
+    sign(16, 20, [1, .8, .1, .1]); sign(-17, -25, [.9, .9, .95, .1]); sign(-31, 7, [.2, .55, 1, .1]);
+    // uzak tepeler halkası
+    for (let k = 0; k < 40; k++) {
+      const a = k / 40 * 6.283, r = 95 + (k % 3) * 12, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      g.blob(M4.T(x, -4, z), 22 + (k * 7 % 11), 9 + (k * 5 % 8), 18, [.28, .38, .25, 0], .25, 1);
+    }
+  });
+}
+
+// ====================== Makine parçaları ======================
+const YEL = [.95, .68, .05, .35], YEL2 = [.85, .58, .03, .3], DK = [.13, .13, .14, .15], GL = [.12, .2, .28, .95], STEEL = [.42, .43, .45, .6], CHR = [.85, .86, .88, 1], BLK = [.08, .08, .09, .2], RED = [.75, .1, .08, .3];
+const PARTS = {};
+function makeParts(){
+  PARTS.track = mesh(g => {
+    g.box(M4.T(0, .45, 0), .6, .6, 3.6, DK);
+    g.cyl(chain(M4.T(0, .45, 1.8), M4.ry(Math.PI / 2)), .45, .6, 14, DK);
+    g.cyl(chain(M4.T(0, .45, -1.8), M4.ry(Math.PI / 2)), .45, .6, 14, DK);
+  });
+  PARTS.trackShort = mesh(g => {
+    g.box(M4.T(0, .42, 0), .55, .56, 2.8, DK);
+    g.cyl(chain(M4.T(0, .42, 1.4), M4.ry(Math.PI / 2)), .42, .55, 14, DK);
+    g.cyl(chain(M4.T(0, .42, -1.4), M4.ry(Math.PI / 2)), .42, .55, 14, DK);
+  });
+  PARTS.excBase = mesh(g => {
+    g.box(M4.T(0, .62, 0), 1.7, .5, 3.0, BLK);
+    for (const s of [-1, 1]) for (let k = -2; k <= 2; k++) g.cyl(chain(M4.T(s * 1.2, .3, k * .75), M4.ry(Math.PI / 2)), .16, .7, 8, STEEL);
+    g.cyl(chain(M4.T(0, .92, 0), M4.rx(Math.PI / 2)), .95, .12, 20, BLK);
+  });
+  PARTS.excHouse = mesh(g => {
+    g.box(M4.T(0, .55, -.35), 2.6, 1.05, 3.1, YEL);
+    g.box(M4.T(0, .55, -2.05), 2.6, 1.0, .6, [.25, .25, .27, .4]);
+    g.box(M4.T(-.45, 1.25, -1.0), 1.5, .45, 1.7, YEL2);
+    for (let k = 0; k < 6; k++) g.box(M4.T(-.45, 1.49, -1.6 + k * .24), 1.3, .03, .08, DK);
+    g.cyl(chain(M4.T(-1.0, 1.75, -1.4), M4.rx(Math.PI / 2)), .07, .7, 8, DK);
+    // kabin (sol ön)
+    const cm = M4.T(.72, 1.85, .45);
+    g.box(chain(cm, M4.T(0, -.05, 0)), 1.0, 1.55, 1.5, YEL);
+    g.box(chain(cm, M4.T(0, .1, .76)), .86, 1.05, .04, GL);
+    g.box(chain(cm, M4.T(.51, .1, 0)), .04, 1.05, 1.3, GL);
+    g.box(chain(cm, M4.T(-.51, .1, .1)), .04, 1.05, 1.1, GL);
+    g.box(chain(cm, M4.T(0, .74, 0)), 1.06, .08, 1.56, YEL2);
+    g.box(chain(cm, M4.T(.3, -.1, .3)), .25, .5, .25, [.12, .12, .12, .1]);
+    g.box(M4.T(-1.2, 1.3, .9), .06, .7, .06, STEEL); g.box(M4.T(-1.2, 1.65, .3), .06, .06, 1.3, STEEL);
+    g.box(M4.T(0, .03, -.35), 2.6, .06, 3.1, DK);
+    g.box(M4.T(.3, .85, 1.05), .7, .55, .5, YEL2);
+  });
+  PARTS.boom = mesh(g => { // pivottan +Z boyunca 5.2
+    g.box(M4.T(0, .05, 1.4), .5, .62, 2.9, YEL);
+    g.box(chain(M4.T(0, -.25, 3.9), M4.rx(.38)), .46, .55, 2.6, YEL);
+    g.cyl(chain(M4.T(0, 0, 0), M4.ry(Math.PI / 2)), .28, .6, 12, STEEL);
+    g.cyl(chain(M4.T(0, 0, 5.2), M4.ry(Math.PI / 2)), .24, .58, 12, STEEL);
+  });
+  PARTS.stick = mesh(g => {
+    g.box(M4.T(0, -.05, 1.35), .38, .5, 3.1, YEL);
+    g.box(M4.T(0, .28, -.25), .34, .4, .6, YEL2);
+    g.cyl(chain(M4.T(0, 0, 2.9), M4.ry(Math.PI / 2)), .18, .5, 12, STEEL);
+  });
+  PARTS.bucket = mesh(g => { // açıklık -Y yönünde, uç +Z
+    const W = 1.15, c = [.32, .3, .27, .35];
+    g.box(M4.T(0, .48, .65), W, .08, 1.3, c);
+    g.box(chain(M4.T(0, .2, .02), M4.rx(-.2)), W, .62, .08, c);
+    for (const s of [-1, 1]) g.box(M4.T(s * W / 2, .2, .6), .07, .6, 1.25, c);
+    g.box(M4.T(0, .46, 1.32), W, .06, .14, STEEL);
+    for (let k = 0; k < 5; k++) g.box(M4.T(-.46 + k * .23, .46, 1.46), .1, .07, .2, CHR);
+    g.box(M4.T(0, -.06, .05), .3, .3, .3, YEL2);
+  });
+  PARTS.cyl = mesh(g => { g.cyl(M4.T(0, 0, .5), 1, 1, 10, YEL2); });
+  PARTS.rod = mesh(g => { g.cyl(M4.T(0, 0, .5), 1, 1, 10, CHR); });
+  PARTS.mound = mesh(g => { g.blob(M4.id(), 1, 1, 1, [.36, .25, .16, .05], .25, 1); });
+  // kamyon
+  PARTS.truck = mesh(g => {
+    g.box(M4.T(0, .95, -.3), 1.0, .3, 7.4, BLK);
+    const cab = M4.T(0, 2.0, 3.0);
+    g.box(chain(cab, M4.T(0, 0, 0)), 2.5, 2.0, 1.8, [.9, .25, .12, .4]);
+    g.box(chain(cab, M4.T(0, .35, .91)), 2.2, .9, .04, GL);
+    for (const s of [-1, 1]) g.box(chain(cab, M4.T(s * 1.26, .4, .2)), .04, .8, 1.0, GL);
+    g.box(chain(cab, M4.T(0, -.75, .92)), 2.3, .45, .06, [.2, .2, .22, .5]);
+    for (const s of [-1, 1]) { g.box(chain(cab, M4.T(s * .95, -.55, .95)), .35, .18, .04, [1, 1, .85, .9]); g.box(chain(cab, M4.T(s * 1.35, .5, .9)), .06, .35, .2, DK); }
+    g.box(chain(cab, M4.T(0, 1.02, -.1)), 2.4, .06, 1.6, [.8, .2, .1, .3]);
+    g.box(M4.T(0, 1.1, 3.2), 2.5, .45, 2.2, [.9, .25, .12, .4]);
+    g.box(M4.T(0, .7, 4.25), 2.5, .35, .2, [.2, .2, .22, .5]);
+    for (const s of [-1, 1]) g.box(M4.T(s * 1.05, 1.35, 1.6), .5, .5, 1.1, STEEL);
+  });
+  PARTS.wheel = mesh(g => { g.cyl(M4.ry(Math.PI / 2), .55, .45, 16, [.1, .1, .1, .1]); g.cyl(M4.ry(Math.PI / 2), .3, .47, 12, [.6, .6, .62, .5]); });
+  PARTS.bed = mesh(g => { // pivot arkada, z ileri
+    const c = [.88, .55, .08, .3];
+    g.box(M4.T(0, .1, 3.0), 2.5, .2, 6.0, c);
+    for (const s of [-1, 1]) g.box(M4.T(s * 1.22, .75, 3.0), .1, 1.3, 6.0, c);
+    g.box(M4.T(0, .85, 6.0), 2.5, 1.5, .12, c);
+    g.box(chain(M4.T(0, 1.55, 6.25), M4.rx(-.2)), 2.5, .1, .7, c);
+    g.box(M4.T(0, .75, .02), 2.5, 1.2, .1, [.75, .45, .06, .3]);
+    for (let k = 1; k < 6; k++) for (const s of [-1, 1]) g.box(M4.T(s * 1.28, .75, k), .05, 1.25, .1, [.7, .42, .05, .3]);
+  });
+  // dozer
+  PARTS.dozer = mesh(g => {
+    g.box(M4.T(0, 1.35, .2), 1.9, 1.1, 3.0, YEL);
+    g.box(M4.T(0, 1.05, -.5), 2.7, .2, 2.6, YEL2);
+    g.box(M4.T(0, 1.95, 1.0), 1.4, .5, 1.4, YEL2);
+    for (let k = 0; k < 5; k++) g.box(M4.T(0, 1.4, 1.71 + 0), 1.5, .08, .02, DK), g.box(M4.T(0, 1.1 + k * .14, 1.71), 1.6, .05, .03, DK);
+    g.cyl(chain(M4.T(.5, 2.55, .9), M4.rx(Math.PI / 2)), .07, .9, 8, DK);
+    const cm = M4.T(0, 2.6, -.6);
+    g.box(cm, 1.5, 1.4, 1.4, YEL);
+    g.box(chain(cm, M4.T(0, .1, .71)), 1.3, .9, .04, GL); g.box(chain(cm, M4.T(0, .1, -.71)), 1.3, .9, .04, GL);
+    for (const s of [-1, 1]) g.box(chain(cm, M4.T(s * .76, .1, 0)), .04, .9, 1.2, GL);
+    g.box(chain(cm, M4.T(0, .72, 0)), 1.6, .08, 1.5, YEL2);
+    g.box(M4.T(0, .9, -1.9), .25, .3, .8, YEL2); g.box(M4.T(0, .3, -2.3), .15, .9, .15, STEEL);
+    for (const s of [-1, 1]) g.box(chain(M4.T(s * 1.25, .85, 1.5), M4.rx(-.1)), .18, .22, 1.8, YEL2);
+  });
+  PARTS.blade = mesh(g => { // bıçak tabanı y=0, yüz +Z
+    const W = 3.6, c = YEL;
+    g.box(chain(M4.T(0, .2, .12), M4.rx(.25)), W, .42, .1, c);
+    g.box(M4.T(0, .62, 0), W, .45, .1, c);
+    g.box(chain(M4.T(0, 1.0, .08), M4.rx(-.35)), W, .38, .1, c);
+    g.box(M4.T(0, .03, .2), W, .06, .14, CHR);
+    for (const s of [-1, 1]) g.box(M4.T(s * W / 2, .6, -.15), .08, 1.15, .4, YEL2);
+    g.box(M4.T(0, .62, -.12), W - .2, .9, .1, DK);
+  });
+  // yükleyici
+  PARTS.loader = mesh(g => {
+    g.box(M4.T(0, 1.45, -1.6), 2.0, 1.3, 2.6, YEL);
+    g.box(M4.T(0, 1.95, -2.75), 2.1, .7, .5, [.25, .25, .27, .4]);
+    for (let k = 0; k < 5; k++) g.box(M4.T(0, 1.4 + k * .17, -2.91), 1.7, .06, .03, DK);
+    g.box(M4.T(0, 1.15, .4), 1.2, .9, 2.0, YEL2);
+    const cm = M4.T(0, 2.6, -.3);
+    g.box(cm, 1.6, 1.6, 1.5, YEL);
+    g.box(chain(cm, M4.T(0, .15, .76)), 1.4, 1.1, .04, GL); g.box(chain(cm, M4.T(0, .15, -.76)), 1.4, 1.0, .04, GL);
+    for (const s of [-1, 1]) g.box(chain(cm, M4.T(s * .81, .15, 0)), .04, 1.1, 1.3, GL);
+    g.box(chain(cm, M4.T(0, .83, 0)), 1.7, .08, 1.6, YEL2);
+    g.cyl(chain(M4.T(.6, 2.6, -2.2), M4.rx(Math.PI / 2)), .07, .8, 8, DK);
+    for (const s of [-1, 1]) g.box(M4.T(s * 1.25, 1.6, -1.6), .2, .2, .9, YEL2);
+  });
+  PARTS.lwheel = mesh(g => { g.cyl(M4.ry(Math.PI / 2), .82, .6, 18, [.1, .1, .1, .1]); g.cyl(M4.ry(Math.PI / 2), .42, .62, 12, YEL2); for (let k = 0; k < 10; k++) g.box(chain(M4.rx(k * .628), M4.T(0, .82, 0)), .62, .1, .18, [.07, .07, .07, .1]); });
+  PARTS.larm = mesh(g => { for (const s of [-1, 1]) g.box(M4.T(s * .75, 0, 1.3), .2, .45, 2.8, YEL); g.box(M4.T(0, 0, 1.6), 1.6, .25, .25, YEL2); });
+  PARTS.lbucket = mesh(g => { // açıklık +Y/+Z
+    const W = 2.7, c = [.3, .29, .27, .35];
+    g.box(M4.T(0, -.42, .6), W, .08, 1.25, c);
+    g.box(chain(M4.T(0, .05, -.02), M4.rx(.15)), W, .95, .08, c);
+    for (const s of [-1, 1]) g.box(M4.T(s * W / 2, -.05, .55), .07, .8, 1.15, c);
+    g.box(M4.T(0, -.42, 1.25), W, .06, .14, CHR);
+    g.box(M4.T(0, .2, -.15), 1.6, .3, .2, YEL2);
+  });
+}
+function cylBetween(a, b, r){ // a'dan b'ye uzanan silindir matrisi
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz) || .001;
+  const yaw = Math.atan2(dx, dz), pit = Math.asin(clamp(dy / L, -1, 1));
+  return chain(M4.T(...a), M4.ry(yaw), M4.rx(-pit), M4.S(r, r, L));
+}
+
+// ====================== Makineler ======================
+const MATC = [[.36, .25, .16], [.82, .7, .5], [.55, .53, .5]];
+const MDEF = {
+  exc:{n:'Ekskavatör', ico:'🏗️', len:4.6, wid:2.9, vmax:2.2, turn:.6, track:true, cap:1.8, circ:[[0, 1.6], [0, -1.2]]},
+  truck:{n:'Kamyon', ico:'🚛', len:8.2, wid:2.5, vmax:9, wb:5.2, track:false, cap:10, circ:[[0, 2.8], [0, 0], [0, -2.8]]},
+  dozer:{n:'Dozer', ico:'🚜', len:4.4, wid:2.8, vmax:3.2, turn:.8, track:true, cap:4, circ:[[0, 1.2], [0, -1.1]]},
+  loader:{n:'Yükleyici', ico:'🚧', len:6.5, wid:2.6, vmax:5.5, wb:3.0, track:false, cap:2.5, circ:[[0, 1.4], [0, -1.6]]},
+};
+const ORDER = ['exc', 'truck', 'dozer', 'loader'];
+let MS = {}, active = 'exc';
+function newMachine(id, x, z, yaw){
+  const m = {id, x, z, yaw, y:hAt(x, z), pitch:0, roll:0, v:0, steer:0, tl:0, tr:0, load:[0, 0, 0], wheel:0};
+  if (id === 'exc') Object.assign(m, {swing:0, boom:.35, stick:-1.5, bkt:.9, mode:'work'});
+  if (id === 'truck') Object.assign(m, {tilt:0});
+  if (id === 'dozer') Object.assign(m, {blade:.25});
+  if (id === 'loader') Object.assign(m, {arm:-.45, tiltB:.15});
+  return m;
+}
+const ldTot = m => m.load[0] + m.load[1] + m.load[2];
+const domMat = m => m.load[1] > m.load[0] && m.load[1] >= m.load[2] ? 1 : m.load[2] > m.load[0] ? 2 : 0;
+function fwd(yaw){ return [Math.sin(yaw), Math.cos(yaw)]; }
+function baseMatrix(m){ return chain(M4.T(m.x, m.y, m.z), M4.ry(m.yaw), M4.rx(-m.pitch), M4.rz(m.roll)); }
+function groundFollow(m, dt){
+  const d = MDEF[m.id], [fx, fz] = fwd(m.yaw), rx = -fz, rz = fx, hl = d.len * .42, hw = d.wid * .42;
+  const hf = hAt(m.x + fx * hl, m.z + fz * hl), hb = hAt(m.x - fx * hl, m.z - fz * hl), hL = hAt(m.x - rx * hw, m.z - rz * hw), hR = hAt(m.x + rx * hw, m.z + rz * hw);
+  const ty = Math.max((hf + hb + hL + hR) / 4, hAt(m.x, m.z) - .1);
+  const k = Math.min(1, dt * 10);
+  m.y = lerp(m.y, ty, k); m.pitch = lerp(m.pitch, Math.atan2(hf - hb, hl * 2), k); m.roll = lerp(m.roll, Math.atan2(hL - hR, hw * 2), k);
+  return (hf - hb) / (hl * 2);
+}
+function circlesOf(m, x, z, yaw){ const [fx, fz] = fwd(yaw); return MDEF[m.id].circ.map(([o, off]) => [x + fx * off, z + fz * off, MDEF[m.id].wid * .55]); }
+function collides(m, x, z, yaw){
+  if (Math.abs(x) > HALF - 3 || Math.abs(z) > HALF - 3) return true;
+  const cs = circlesOf(m, x, z, yaw);
+  for (const [cx, cz, cr] of cs) {
+    for (const c of colliders) if (Math.hypot(cx - c.x, cz - c.z) < cr + c.r) return true;
+    for (const k in MS) { const o = MS[k]; if (o === m) continue; for (const [ox, oz, or] of circlesOf(o, o.x, o.z, o.yaw)) if (Math.hypot(cx - ox, cz - oz) < cr + or - .2) return true; }
+  }
+  return false;
+}
+function moveMachine(m, dt, throttle, turn){
+  const d = MDEF[m.id];
+  let load = m.id === 'dozer' ? ldTot(m) / d.cap : 0;
+  if (d.track) {
+    m.v = lerp(m.v, throttle * d.vmax * (1 - load * .45), Math.min(1, dt * 2.5));
+    const yr = -turn * d.turn * (Math.abs(throttle) > .1 ? 1 : 1.2);
+    const ny = m.yaw + yr * dt;
+    if (!collides(m, m.x, m.z, ny)) m.yaw = ny;
+    m.tl += (m.v - yr * 1.2) * dt; m.tr += (m.v + yr * 1.2) * dt;
+  } else {
+    m.steer = lerp(m.steer, turn * .55, Math.min(1, dt * 3));
+    const tv = throttle * d.vmax; m.v = lerp(m.v, tv, Math.min(1, dt * (Math.abs(tv) < Math.abs(m.v) ? 2.2 : 1.0)));
+    const ny = m.yaw - m.v / d.wb * Math.tan(m.steer) * dt;
+    if (!collides(m, m.x, m.z, ny)) m.yaw = ny;
+    m.wheel += m.v * dt;
+  }
+  const slope = groundFollow(m, dt);
+  if (Math.abs(m.v) < .01) return;
+  const sl = d.track ? .62 : .45;
+  if (m.v > 0 && slope > sl || m.v < 0 && slope < -sl) { m.v *= .3; return; }
+  const [fx, fz] = fwd(m.yaw), nx = m.x + fx * m.v * dt, nz = m.z + fz * m.v * dt;
+  if (!collides(m, nx, nz, m.yaw)) { m.x = nx; m.z = nz; } else m.v = 0;
+}
+
+// ---------- Ekskavatör ----------
+function excFrames(m){
+  const B = baseMatrix(m);
+  const house = chain(B, M4.T(0, .98, 0), M4.ry(m.swing));
+  const boomM = chain(house, M4.T(-.15, 1.65, 1.15), M4.rx(-m.boom));
+  const stickM = chain(boomM, M4.T(0, 0, 5.2), M4.rx(-m.stick));
+  const bktM = chain(stickM, M4.T(0, 0, 2.9), M4.rx(m.bkt));
+  return {B, house, boomM, stickM, bktM};
+}
+const BKT_PTS = [[0, .46, 1.5], [0, .5, 1.0], [0, .5, .5]];
+function bucketOpenY(M){ const n = M4.xd(M, 0, -1, .35); return n[1] / Math.hypot(...n); }
+function excUpdate(m, dt, L, R, me){
+  if (me && m.mode === 'drive') moveMachine(m, dt, -L.y, L.x); else moveMachine(m, dt, 0, 0);
+  if (!me) return;
+  const swingIn = m.mode === 'work' ? L.x : 0, boomIn = m.mode === 'work' ? -L.y : 0;
+  hydro = Math.max(hydro, Math.abs(swingIn) + Math.abs(boomIn) + Math.abs(R.x) + Math.abs(R.y));
+  const full = ldTot(m) >= MDEF.exc.cap - .01;
+  const lim = () => full || bucketOpenY(excFrames(m).bktM) < -.6 ? .15 : .9;
+  const penOf = () => { const B = excFrames(m).bktM; let p = 0; for (const q of BKT_PTS) { const w = M4.xp(B, ...q); p = Math.max(p, hAt(w[0], w[2]) - w[1]); } return p; };
+  const tryJ = (k, v) => { const o = m[k]; if (v === o) return; const p0 = penOf(); m[k] = v; const p1 = penOf(); if (p1 > lim() && p1 > p0 + .001) { m[k] = o; if (full && Math.random() < .02) toast('Kepçe dolu! Kaldır ve boşalt.'); } };
+  if (swingIn) tryJ('swing', m.swing - swingIn * .75 * dt);
+  if (boomIn) tryJ('boom', clamp(m.boom + boomIn * .5 * dt, -.7, 1.05));
+  if (R.y) tryJ('stick', clamp(m.stick - R.y * .75 * dt, -2.65, -.35));
+  if (R.x) tryJ('bkt', clamp(m.bkt - R.x * 1.25 * dt, -.7, 2.1));
+  const F = excFrames(m);
+  // kazı
+  const openY = bucketOpenY(F.bktM);
+  const grab = openY > -.6;
+  for (const p of BKT_PTS) {
+    const w = M4.xp(F.bktM, ...p); const room = grab ? MDEF.exc.cap - ldTot(m) : .5;
+    const r = cutTo(w[0], w[2], w[1], 1.1, Math.min(room, 3.5 * dt + .03), .35);
+    if (r) {
+      if (grab) { m.load[0] += r.m[0]; m.load[1] += r.m[1]; m.load[2] += r.m[2]; }
+      else { const sd = M4.xp(F.bktM, 0, -.6, .3); addVol(sd[0], sd[2], r.v, 1.2, r.m[1] > r.m[0] ? 1 : 0); }
+      if (Math.random() < .5) spawnBits(w[0], w[1] + .2, w[2], r.v > .02 ? 3 : 1, 0);
+      digSound = Math.max(digSound, .6);
+    }
+  }
+  // dökülme
+  spillFrom(m, F.bktM, openY, [0, .15, .7], .7, -.05);
+}
+function spillFrom(m, M, openY, center, spread, thr){
+  const tot = ldTot(m), cap = MDEF[m.id].cap;
+  if (tot <= .001) return;
+  let rate = 0;
+  if (openY < thr) rate = (thr - openY) * 3.2 * cap + .15;
+  if (tot > cap * 1.02) rate += (tot - cap) * 3;
+  if (rate <= 0) return;
+  const dv = Math.min(tot, rate * dtG);
+  const mat = domMat(m), f = dv / tot;
+  m.load = m.load.map(v => v * (1 - f));
+  const c = M4.xp(M, ...center);
+  emitPour(c, dv, mat, spread, M);
+  pourSound = Math.max(pourSound, Math.min(1, rate * .4));
+}
+// ---------- Kamyon ----------
+function truckFrames(m){ const B = baseMatrix(m); const bed = chain(B, M4.T(0, 1.25, -4.0), M4.rx(-m.tilt)); return {B, bed}; }
+function truckUpdate(m, dt, L, R, me){
+  moveMachine(m, dt, me ? -L.y : 0, me ? L.x : 0);
+  if (!me) return;
+  m.tilt = clamp(m.tilt - R.y * .45 * dt, 0, .92);
+  if (Math.abs(R.y) > .1 && m.tilt > 0 && m.tilt < .92) hydro = Math.max(hydro, Math.abs(R.y));
+  const F = truckFrames(m), tot = ldTot(m);
+  if (tot > 0 && m.tilt > .38) {
+    const rate = (m.tilt - .38) * 5.5, dv = Math.min(tot, rate * dt), f = dv / tot, mat = domMat(m);
+    m.load = m.load.map(v => v * (1 - f));
+    const c = M4.xp(F.bed, (Math.random() - .5) * 1.6, .3, -.15);
+    emitPour(c, dv, mat, .5, null, M4.xd(F.B, 0, 0, -1.2));
+    pourSound = Math.max(pourSound, .8);
+  }
+}
+// ---------- Dozer ----------
+function dozerFrames(m){ const B = baseMatrix(m); const blade = chain(B, M4.T(0, m.blade, 2.35)); return {B, blade}; }
+function dozerUpdate(m, dt, L, R, me){
+  moveMachine(m, dt, me ? -L.y : 0, me ? L.x : 0);
+  if (!me) return;
+  m.blade = clamp(m.blade - R.y * .5 * dt, -.4, 1.0);
+  if (Math.abs(R.y) > .1) hydro = Math.max(hydro, Math.abs(R.y));
+  const F = dozerFrames(m), cap = MDEF.dozer.cap;
+  if (m.v > .15) {
+    for (let k = -3; k <= 3; k++) {
+      const w = M4.xp(F.blade, k * .55, 0, .15), room = cap - ldTot(m); w[1] = m.y + m.blade;
+      const r = cutTo(w[0], w[2], w[1], .5, Math.min(Math.max(room, 0), 1.2 * dt * m.v), 0);
+      if (r) { m.load[0] += r.m[0]; m.load[1] += r.m[1]; m.load[2] += r.m[2]; digSound = Math.max(digSound, .5); if (Math.random() < .15) spawnBits(w[0], w[1] + .4, w[2], 1, 0); }
+      else { const gh = hAt(w[0], w[2]), tot = ldTot(m); if (gh < w[1] - .06 && tot > .05) { const f = Math.min(tot, (w[1] - gh) * .6, 1.5 * dt * m.v), mat = domMat(m); m.load = m.load.map(v => v * (1 - f / tot)); addVol(w[0], w[2], f, .7, mat); } }
+    }
+    // yük bıçağın önünde ilerler, fazlası yığın olur
+    const tot = ldTot(m);
+    if (tot > .2) {
+      const out = Math.min(tot, (tot / cap) * 1.4 * dt * m.v), mat = domMat(m), f = out / tot;
+      m.load = m.load.map(v => v * (1 - f));
+      for (let k = -2; k <= 2; k++) { const w = M4.xp(F.blade, k * .7, 0, 1.0); addVol(w[0], w[2], out / 5, .9, mat); }
+    }
+  } else if (m.v < -.1 && ldTot(m) > .05) {
+    const mat = domMat(m), tot = ldTot(m); m.load = [0, 0, 0];
+    for (let k = -2; k <= 2; k++) { const w = M4.xp(F.blade, k * .7, 0, .6); addVol(w[0], w[2], tot / 5, 1.0, mat); }
+  }
+  if (m.blade > .6 && ldTot(m) > .05) { const mat = domMat(m), tot = ldTot(m); m.load = [0, 0, 0]; for (let k = -2; k <= 2; k++) { const w = M4.xp(F.blade, k * .7, 0, .6); addVol(w[0], w[2], tot / 5, 1.0, mat); } }
+}
+// ---------- Yükleyici ----------
+function loaderFrames(m){
+  const B = baseMatrix(m);
+  const arm = chain(B, M4.T(0, 2.0, .3), M4.rx(-m.arm));
+  const bkt = chain(arm, M4.T(0, 0, 2.75), M4.rx(m.arm), M4.rx(-m.tiltB));
+  return {B, arm, bkt};
+}
+const LB_PTS = [[-1.1, -.44, 1.2], [0, -.44, 1.2], [1.1, -.44, 1.2], [-1.1, -.44, .5], [0, -.44, .5], [1.1, -.44, .5]];
+function loaderUpdate(m, dt, L, R, me){
+  moveMachine(m, dt, me ? -L.y : 0, me ? L.x : 0);
+  if (!me) return;
+  m.arm = clamp(m.arm - R.y * .45 * dt, -.62, 1.0);
+  m.tiltB = clamp(m.tiltB - R.x * .9 * dt, -1.0, .75);
+  hydro = Math.max(hydro, Math.abs(R.x) + Math.abs(R.y));
+  const F = loaderFrames(m), cap = MDEF.loader.cap;
+  for (const p of LB_PTS) {
+    const w = M4.xp(F.bkt, ...p), room = cap - ldTot(m);
+    if (room <= 0) break;
+    const r = cutTo(w[0], w[2], w[1], .55, Math.min(room, .9 * dt * (Math.abs(m.v) + .4)), .1);
+    if (r) { m.load[0] += r.m[0]; m.load[1] += r.m[1]; m.load[2] += r.m[2]; digSound = Math.max(digSound, .5); if (Math.random() < .2) spawnBits(w[0], w[1] + .3, w[2], 1, domMat(m)); }
+  }
+  const n = M4.xd(F.bkt, 0, .55, .85), oy = n[1] / Math.hypot(...n);
+  spillFrom(m, F.bkt, oy, [0, -.1, 1.0], 1.2, .1);
+}
+
+// ====================== Parçacıklar ======================
+const PMAX = 1400, PA = new Float32Array(PMAX * 9);
+let parts = [];
+function emitPour(c, dv, mat, spread, M, vel){
+  const n = Math.max(1, Math.round(dv / .012));
+  const pv = dv / n;
+  for (let k = 0; k < n && parts.length < PMAX - 50; k++) {
+    parts.push({x:c[0] + (Math.random() - .5) * spread, y:c[1] - Math.random() * .2, z:c[2] + (Math.random() - .5) * spread,
+      vx:(vel ? vel[0] : 0) + (Math.random() - .5) * .8, vy:-.5 - Math.random(), vz:(vel ? vel[2] : 0) + (Math.random() - .5) * .8,
+      vol:pv, mat, sz:.22 + Math.random() * .22, dep:1, life:0});
+  }
+  if (Math.random() < .25) dust(c[0], c[1] - 1, c[2], 1, mat);
+}
+function spawnBits(x, y, z, n, mat){
+  for (let k = 0; k < n && parts.length < PMAX - 10; k++) parts.push({x, y, z, vx:(Math.random() - .5) * 2.4, vy:1 + Math.random() * 2.5, vz:(Math.random() - .5) * 2.4, vol:0, mat, sz:.12 + Math.random() * .16, dep:0, life:0});
+}
+function dust(x, y, z, n, mat){
+  for (let k = 0; k < n && parts.length < PMAX - 10; k++) parts.push({x:x + (Math.random() - .5), y:y + .3, z:z + (Math.random() - .5), vx:(Math.random() - .5) * .6, vy:.3 + Math.random() * .4, vz:(Math.random() - .5) * .6, vol:0, mat, sz:1.6 + Math.random() * 1.8, dep:2, life:0, a:.22});
+}
+const delivered = {dump:0, sand:0};
+function landParticle(p){
+  const t = MS.truck;
+  if (t) {
+    const F = truckFrames(t), inv = M4.inv(F.bed), l = M4.xp(inv, p.x, p.y, p.z);
+    if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 5.95 && l[1] < 1.7 + ldTot(t) * .12 && l[1] > -1) { t.load[p.mat] += p.vol; return true; }
+  }
+  if (p.y > hAt(p.x, p.z) + .05) return false;
+  addVol(p.x, p.z, p.vol, .75, p.mat);
+  if (inR(ZONES[1].r, p.x, p.z)) { delivered.dump += p.vol; earn += p.vol * (p.mat === 1 ? 30 : 22); }
+  else if (inR(ZONES[3].r, p.x, p.z) && p.mat === 1) { delivered.sand += p.vol; earn += p.vol * 45; }
+  return true;
+}
+let earn = 0, money = 0;
+function updParts(dt){
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life += dt;
+    if (p.dep === 2) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.life > 2.2) parts.splice(i, 1); continue; }
+    p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.dep === 1) {
+      const t = MS.truck;
+      let hit = false;
+      if (t && p.vy < 0) {
+        const F = truckFrames(t), l = M4.xp(M4.inv(F.bed), p.x, p.y, p.z);
+        if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 5.95 && l[1] < .25 + Math.min(1.3, ldTot(t) * .11) && l[1] > -.6) { t.load[p.mat] += p.vol; hit = true; }
+      }
+      if (!hit && p.y <= hAt(p.x, p.z)) { landParticle(p); hit = true; if (Math.random() < .08) dust(p.x, p.y, p.z, 1, p.mat); }
+      if (hit || p.life > 6) parts.splice(i, 1);
+    } else if (p.y < hAt(p.x, p.z) || p.life > 2) parts.splice(i, 1);
+  }
+}
+
+// ====================== Görevler ======================
+const zoneV = ZONES.map(z => { const r = []; for (let gz = 0; gz < NV; gz++) for (let gx = 0; gx < NV; gx++) if (inR(z.r, -HALF + gx * S, -HALF + gz * S)) r.push(vi(gx, gz)); return r; });
+const frac = (k, f) => { const L = zoneV[k]; let c = 0; for (const i of L) if (f(i)) c++; return c / L.length; };
+let fBase = 0;
+const JOBS = [
+  {t:'Temel Kazısı', d:'Ekskavatörle turuncu boyalı alanı yaklaşık 80 cm derinliğe kadar kaz. Hedef derinliğe inen yerler yeşile döner. Çıkan toprağı yanına dök ya da kamyona yükle.', zone:0, m:'exc', prog:() => frac(0, i => H[i] <= Bs[i] - .75) / .85, rew:1500},
+  {t:'Hafriyat Taşıma', d:'Ekskavatörle kamyonu doldur. Kamyonla sarı döküm alanına git ve damperi kaldırarak dök. (10 m³)', zone:1, m:'truck', prog:() => delivered.dump / 10, rew:2000},
+  {t:'Yol Düzleme', d:'Dozerle mavi çizgili alandaki tümsekleri it, çukurları doldur. Bıçağı sağ joystickle ayarla.', zone:2, m:'dozer', prog:() => frac(2, i => Math.abs(H[i] - Bs[i]) < .25) / .85, rew:1800},
+  {t:'Kum Sevkiyatı', d:'Yükleyiciyle kum yığınından kum al, kamyona yükle. Kumu beton santralindeki beyaz çizgili alana dök. (8 m³)', zone:3, m:'loader', prog:() => delivered.sand / 8, rew:2500},
+];
+let job = 0;
+
+// ====================== Kamera ======================
+const cam = {yaw:0, pitch:.42, dist:15, eye:[0, 10, 0], tgt:[0, 0, 0], mode:0, drag:false, lastDrag:-9};
+const CAM_MODES = [{d:15, p:.42}, {d:9, p:.3}, {d:26, p:.75}];
+function camUpdate(dt){
+  const m = MS[active];
+  let hy = m.yaw + (m.id === 'exc' ? m.swing : 0);
+  const tgt = [m.x, m.y + 2.3, m.z];
+  if (m.id === 'exc') { const F = excFrames(m); const b = M4.xp(F.stickM, 0, 0, 2.5); tgt[0] = lerp(tgt[0], b[0], .45); tgt[2] = lerp(tgt[2], b[2], .45); tgt[1] = lerp(tgt[1], b[1], .3) + .3; }
+  cam.yawS = cam.yawS == null ? hy : cam.yawS + angd(hy, cam.yawS) * Math.min(1, dt * 3);
+  const side = m.id === 'exc' && m.mode === 'work' ? .55 : 0;
+  if (tNow - cam.lastDrag > 2.5 && !cam.drag) cam.yaw = side + (cam.yaw - side) * Math.pow(.25, dt);
+  const yaw = cam.yawS + Math.PI + cam.yaw;
+  for (let k = 0; k < 3; k++) cam.tgt[k] = lerp(cam.tgt[k], tgt[k], Math.min(1, dt * 6));
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const e = [cam.tgt[0] + Math.sin(yaw) * cp * cam.dist, cam.tgt[1] + sp * cam.dist, cam.tgt[2] + Math.cos(yaw) * cp * cam.dist];
+  e[1] = Math.max(e[1], hAt(e[0], e[2]) + 1.2);
+  cam.eye = e;
+}
+function angd(a, b){ let d = a - b; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; return d; }
+
+// ====================== Çizim ======================
+let W = 1, Hh = 1, dpr = 1, tNow = 0, dtG = .016;
+const SUN = (() => { const v = [.45, .78, .35]; const l = Math.hypot(...v); return v.map(q => q / l); })();
+const FOG = [.74, .80, .86];
+function resize(){ dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; }
+addEventListener('resize', resize);
+let skyVB, partVB, shadVB;
+function setCommon(P, VP){
+  gl.useProgram(P.p);
+  if (P.u.uVP) gl.uniformMatrix4fv(P.u.uVP, false, VP);
+  if (P.u.uSun) gl.uniform3fv(P.u.uSun, SUN);
+  if (P.u.uEye) gl.uniform3fv(P.u.uEye, cam.eye);
+  if (P.u.uFogC) gl.uniform3fv(P.u.uFogC, FOG);
+  if (P.u.uFogD) gl.uniform1f(P.u.uFogD, .0075);
+}
+function bindMesh(P, mm){
+  gl.bindBuffer(gl.ARRAY_BUFFER, mm.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mm.ib);
+  gl.enableVertexAttribArray(P.a.aPos); gl.vertexAttribPointer(P.a.aPos, 3, gl.FLOAT, false, 40, 0);
+  gl.enableVertexAttribArray(P.a.aNrm); gl.vertexAttribPointer(P.a.aNrm, 3, gl.FLOAT, false, 40, 12);
+  gl.enableVertexAttribArray(P.a.aCol); gl.vertexAttribPointer(P.a.aCol, 4, gl.FLOAT, false, 40, 24);
+}
+const NOT = [0, 0, 0, 0];
+function draw(meshArr, M, stripe, tint){
+  const P = progMesh;
+  gl.uniformMatrix4fv(P.u.uM, false, M);
+  gl.uniform1f(P.u.uStripe, stripe == null ? -1000 : stripe);
+  gl.uniform4fv(P.u.uTint, tint || NOT);
+  for (const mm of meshArr) { bindMesh(P, mm); gl.drawElements(gl.TRIANGLES, mm.cnt, gl.UNSIGNED_SHORT, 0); }
+}
+function moundTint(m){ const c = MATC[domMat(m)]; return [c[0], c[1], c[2], 1]; }
+function drawMachine(m){
+  if (m.id === 'exc') {
+    const F = excFrames(m);
+    for (const s of [-1, 1]) draw(PARTS.track, chain(F.B, M4.T(s * 1.2, 0, 0)), s > 0 ? m.tl : m.tr);
+    draw(PARTS.excBase, F.B); draw(PARTS.excHouse, F.house); draw(PARTS.boom, F.boomM); draw(PARTS.stick, F.stickM); draw(PARTS.bucket, F.bktM);
+    // hidrolik silindirler
+    const a1 = M4.xp(F.house, -.15, .95, 1.45), b1 = M4.xp(F.boomM, 0, -.35, 2.6);
+    hyd(a1, b1, .13, .08);
+    const a2 = M4.xp(F.boomM, 0, .45, 2.2), b2 = M4.xp(F.stickM, 0, .55, -.3);
+    hyd(a2, b2, .12, .07);
+    const a3 = M4.xp(F.stickM, 0, .4, .3), b3 = M4.xp(F.bktM, 0, -.1, .05);
+    hyd(a3, b3, .1, .06);
+    const tot = ldTot(m);
+    if (tot > .02) { const s = Math.cbrt(tot / MDEF.exc.cap); draw(PARTS.mound, chain(F.bktM, M4.T(0, .22, .7), M4.S(.5 * s + .05, .3 * s + .05, .62 * s + .05)), null, moundTint(m)); }
+  } else if (m.id === 'truck') {
+    const F = truckFrames(m);
+    draw(PARTS.truck, F.B);
+    for (const [wx, wz] of [[1.05, 3.0], [-1.05, 3.0], [1.05, -1.4], [-1.05, -1.4], [1.05, -2.6], [-1.05, -2.6]]) draw(PARTS.wheel, chain(F.B, M4.T(wx, .55, wz), wz > 0 ? M4.ry(m.steer * -1) : M4.id(), M4.rx(m.wheel / .55)));
+    draw(PARTS.bed, F.bed);
+    hyd(M4.xp(F.B, 0, .9, 1.4), M4.xp(F.bed, 0, .15, 5.0), .14, .09);
+    const tot = ldTot(m);
+    if (tot > .05) { const f = Math.min(1, tot / MDEF.truck.cap); draw(PARTS.mound, chain(F.bed, M4.T(0, .25 + f * .45, 3.1), M4.S(1.15, .25 + f * 1.0, 2.6 + f * .3)), null, moundTint(m)); }
+  } else if (m.id === 'dozer') {
+    const F = dozerFrames(m);
+    for (const s of [-1, 1]) draw(PARTS.track, chain(F.B, M4.T(s * 1.1, 0, 0)), s > 0 ? m.tl : m.tr);
+    draw(PARTS.dozer, F.B); draw(PARTS.blade, F.blade);
+    for (const s of [-1, 1]) hyd(M4.xp(F.B, s * .7, 1.9, 1.2), M4.xp(F.blade, s * .7, .9, -.15), .1, .065);
+    const tot = ldTot(m);
+    if (tot > .05) { const f = Math.min(1, tot / MDEF.dozer.cap); draw(PARTS.mound, chain(F.blade, M4.T(0, .1 + f * .3, .55 + f * .4), M4.S(1.7, .2 + f * .6, .4 + f * .5)), null, moundTint(m)); }
+  } else if (m.id === 'loader') {
+    const F = loaderFrames(m);
+    draw(PARTS.loader, F.B);
+    for (const [wx, wz] of [[1.15, 1.35], [-1.15, 1.35], [1.15, -1.75], [-1.15, -1.75]]) draw(PARTS.lwheel, chain(F.B, M4.T(wx, .82, wz), M4.rx(m.wheel / .82)));
+    draw(PARTS.larm, F.arm); draw(PARTS.lbucket, F.bkt);
+    for (const s of [-1, 1]) hyd(M4.xp(F.B, s * .75, 1.1, .2), M4.xp(F.arm, s * .75, -.2, 1.3), .12, .08);
+    const tot = ldTot(m);
+    if (tot > .03) { const f = Math.cbrt(tot / MDEF.loader.cap); draw(PARTS.mound, chain(F.bkt, M4.T(0, -.25 + f * .2, .55), M4.S(1.2 * f + .1, .35 * f + .05, .55 * f + .05)), null, moundTint(m)); }
+  }
+}
+function hyd(a, b, r1, r2){
+  const mid = [lerp(a[0], b[0], .55), lerp(a[1], b[1], .55), lerp(a[2], b[2], .55)];
+  draw(PARTS.cyl, cylBetween(a, mid, r1)); draw(PARTS.rod, cylBetween(mid, b, r2));
+}
+function shadowQuad(m){
+  const d = MDEF[m.id], [fx, fz] = fwd(m.yaw), rx = -fz, rz = fx, N = 6, out = [];
+  const hl = d.len * .62, hw = d.wid * .7;
+  for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
+    const u0 = a / N * 2 - 1, u1 = (a + 1) / N * 2 - 1, v0 = b / N * 2 - 1, v1 = (b + 1) / N * 2 - 1;
+    const P = (u, v) => { const x = m.x + rx * u * hw + fx * v * hl + .5, z = m.z + rz * u * hw + fz * v * hl + .35; const al = .42 * Math.max(0, 1 - Math.pow(Math.max(Math.abs(u), Math.abs(v)), 4)); return [x, hAt(x, z) + .04, z, al]; };
+    const A = P(u0, v0), B = P(u1, v0), C = P(u1, v1), D = P(u0, v1);
+    out.push(...A, ...B, ...C, ...A, ...C, ...D);
+  }
+  return out;
+}
+function render(){
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(FOG[0], FOG[1], FOG[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const asp = W / Hh, fov = 55 * Math.PI / 180;
+  const Pm = M4.persp(fov, asp, .3, 420), Vm = M4.look(cam.eye, cam.tgt, [0, 1, 0]), VP = M4.mul(Pm, Vm);
+  // gökyüzü
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(progSky.p);
+  const f = [cam.tgt[0] - cam.eye[0], cam.tgt[1] - cam.eye[1], cam.tgt[2] - cam.eye[2]], fl = Math.hypot(...f); f[0] /= fl; f[1] /= fl; f[2] /= fl;
+  let r = [f[2], 0, -f[0]]; const rl = Math.hypot(...r); r = r.map(v => -v / rl);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  gl.uniform3fv(progSky.u.uF, f); gl.uniform3fv(progSky.u.uR, r); gl.uniform3fv(progSky.u.uU, u); gl.uniform3fv(progSky.u.uSun, SUN); gl.uniform3fv(progSky.u.uFogC, FOG);
+  const tf = Math.tan(fov / 2); gl.uniform2f(progSky.u.uK, tf * asp, tf);
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyVB); gl.enableVertexAttribArray(progSky.a.aPos); gl.vertexAttribPointer(progSky.a.aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+  // arazi
+  setCommon(progTerr, VP);
+  const zr = [], zc = [];
+  ZONES.forEach((z, k) => { zr.push(...z.r); zc.push(...z.c, JOBS[job] && JOBS[job].zone === k ? 1 : 0); });
+  gl.uniform4fv(progTerr.u.uZ, zr); gl.uniform4fv(progTerr.u.uZC, zc); gl.uniform1f(progTerr.u.uZY, fBase - .75); gl.uniform1f(progTerr.u.uT, tNow);
+  gl.bindBuffer(gl.ARRAY_BUFFER, terrVB); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, terrIB);
+  gl.enableVertexAttribArray(progTerr.a.aPos); gl.vertexAttribPointer(progTerr.a.aPos, 3, gl.FLOAT, false, 40, 0);
+  gl.enableVertexAttribArray(progTerr.a.aNrm); gl.vertexAttribPointer(progTerr.a.aNrm, 3, gl.FLOAT, false, 40, 12);
+  gl.enableVertexAttribArray(progTerr.a.aMat); gl.vertexAttribPointer(progTerr.a.aMat, 4, gl.FLOAT, false, 40, 24);
+  gl.drawElements(gl.TRIANGLES, terrCnt, gl.UNSIGNED_SHORT, 0);
+  gl.disableVertexAttribArray(progTerr.a.aMat);
+  // dünya ve makineler
+  gl.disable(gl.CULL_FACE);
+  setCommon(progMesh, VP);
+  draw(worldMesh, M4.id());
+  for (const k in MS) drawMachine(MS[k]);
+  // gölgeler
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.useProgram(progShad.p); gl.uniformMatrix4fv(progShad.u.uVP, false, VP);
+  const sd = []; for (const k in MS) sd.push(...shadowQuad(MS[k]));
+  gl.bindBuffer(gl.ARRAY_BUFFER, shadVB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sd), gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(progShad.a.aPos); gl.vertexAttribPointer(progShad.a.aPos, 3, gl.FLOAT, false, 16, 0);
+  gl.enableVertexAttribArray(progShad.a.aA); gl.vertexAttribPointer(progShad.a.aA, 1, gl.FLOAT, false, 16, 12);
+  gl.drawArrays(gl.TRIANGLES, 0, sd.length / 4);
+  gl.disableVertexAttribArray(progShad.a.aA);
+  // parçacıklar
+  if (parts.length) {
+    let n = 0;
+    for (const p of parts) {
+      const c = MATC[p.mat], o = n * 9, j = .85 + ((n * 7919) % 13) / 40;
+      PA[o] = p.x; PA[o + 1] = p.y; PA[o + 2] = p.z;
+      if (p.dep === 2) { PA[o + 3] = c[0] * 1.25 + .1; PA[o + 4] = c[1] * 1.25 + .1; PA[o + 5] = c[2] * 1.25 + .1; PA[o + 7] = p.sz * (1 + p.life); PA[o + 8] = p.a * (1 - p.life / 2.2); }
+      else { PA[o + 3] = c[0] * j; PA[o + 4] = c[1] * j; PA[o + 5] = c[2] * j; PA[o + 7] = p.sz; PA[o + 8] = 1; }
+      PA[o + 6] = 0; n++;
+    }
+    gl.useProgram(progPart.p); gl.uniformMatrix4fv(progPart.u.uVP, false, VP); gl.uniform1f(progPart.u.uScale, Hh * dpr / (2 * Math.tan(fov / 2)));
+    gl.bindBuffer(gl.ARRAY_BUFFER, partVB); gl.bufferData(gl.ARRAY_BUFFER, PA.subarray(0, n * 9), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(progPart.a.aPos); gl.vertexAttribPointer(progPart.a.aPos, 3, gl.FLOAT, false, 36, 0);
+    gl.enableVertexAttribArray(progPart.a.aCol); gl.vertexAttribPointer(progPart.a.aCol, 3, gl.FLOAT, false, 36, 12);
+    gl.enableVertexAttribArray(progPart.a.aSz); gl.vertexAttribPointer(progPart.a.aSz, 2, gl.FLOAT, false, 36, 28);
+    gl.drawArrays(gl.POINTS, 0, n);
+    gl.disableVertexAttribArray(progPart.a.aSz);
+  }
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
+
+// ====================== Ses ======================
+let AC = null, eng = null, hydN = null, pourN = null, hydro = 0, digSound = 0, pourSound = 0;
+function initAudio(){
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    const mk = () => { const g = AC.createGain(); g.gain.value = 0; g.connect(AC.destination); return g; };
+    const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = mk();
+    o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 38; o2.frequency.value = 19; lp.type = 'lowpass'; lp.frequency.value = 260;
+    o1.connect(lp); o2.connect(lp); lp.connect(g); o1.start(); o2.start(); eng = {o1, o2, g, lp};
+    const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = (fq, q) => { const s = AC.createBufferSource(); s.buffer = nb; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q; const g2 = mk(); s.connect(f); f.connect(g2); s.start(); return g2; };
+    hydN = src(1400, 6); pourN = src(500, .7);
+  } catch (e) {}
+}
+function audioUpdate(dt){
+  if (!AC) return;
+  const m = MS[active], sp = Math.abs(m.v) / MDEF[m.id].vmax, work = Math.min(1, hydro);
+  const rpm = .25 + sp * .5 + work * .35;
+  eng.o1.frequency.value = 34 + rpm * 40; eng.o2.frequency.value = 17 + rpm * 20; eng.lp.frequency.value = 180 + rpm * 300;
+  eng.g.gain.value = .05 + rpm * .07;
+  hydN.gain.value = work * .025;
+  pourN.gain.value = Math.max(pourSound, digSound * .7) * .12;
+  hydro *= Math.pow(.02, dt); digSound *= Math.pow(.05, dt); pourSound *= Math.pow(.05, dt);
+}
+
+// ====================== Arayüz ======================
+const $ = id => document.getElementById(id);
+let toastT = 0;
+function toast(t){ $('toast').textContent = t; $('toast').classList.add('show'); toastT = 2.8; }
+function buildMachUI(){
+  const c = $('mach'); c.innerHTML = '';
+  for (const id of ORDER) { const b = document.createElement('button'); b.innerHTML = MDEF[id].ico + '<br>' + MDEF[id].n; b.className = id === active ? 'on' : ''; b.onclick = () => { active = id; cam.yawS = null; buildMachUI(); buildActs(); }; c.appendChild(b); }
+}
+const AXL = {
+  exc:m => m.mode === 'drive' ? ['İleri', 'Geri', 'Sol', 'Sağ', 'Kol çık', 'Kol çek', 'Kapat', 'Aç'] : ['Bom ↑', 'Bom ↓', 'Dön', 'Dön', 'Kol çık', 'Kol çek', 'Kapat', 'Aç'],
+  truck:() => ['İleri', 'Geri', 'Sol', 'Sağ', 'Damper ↓', 'Damper ↑', '', ''],
+  dozer:() => ['İleri', 'Geri', 'Sol', 'Sağ', 'Bıçak ↓', 'Bıçak ↑', '', ''],
+  loader:() => ['İleri', 'Geri', 'Sol', 'Sağ', 'Kol ↓', 'Kol ↑', 'Kova ↑', 'Boşalt'],
+};
+function buildActs(){
+  const m = MS[active], c = $('acts'); c.innerHTML = '';
+  if (m.id === 'exc') {
+    const b = document.createElement('button'); b.textContent = m.mode === 'work' ? '🚜 Sürüş moduna geç' : '🦾 Çalışma moduna geç'; b.className = m.mode === 'work' ? 'alt' : '';
+    b.onclick = () => { m.mode = m.mode === 'work' ? 'drive' : 'work'; buildActs(); }; c.appendChild(b);
+  }
+  const h = document.createElement('button'); h.textContent = '?'; h.className = 'alt'; h.style.minWidth = '44px'; h.onclick = () => $('help').classList.add('show'); c.appendChild(h);
+  const L = AXL[m.id](m);
+  // sağ joystick: üst = kol çık (R.y<0)
+  $('aLt').textContent = L[0]; $('aLb').textContent = L[1]; $('aLl').textContent = L[2]; $('aLr').textContent = L[3];
+  $('aRt').textContent = m.id === 'exc' ? L[4] : L[5]; $('aRb').textContent = m.id === 'exc' ? L[5] : L[4]; $('aRl').textContent = L[6]; $('aRr').textContent = L[7];
+  if (m.id === 'loader') { $('aRt').textContent = 'Kol ↑'; $('aRb').textContent = 'Kol ↓'; $('aRl').textContent = 'Kova ↑'; $('aRr').textContent = 'Boşalt'; }
+  if (m.id === 'truck') { $('aRt').textContent = 'Damper ↑'; $('aRb').textContent = 'Damper ↓'; }
+  if (m.id === 'dozer') { $('aRt').textContent = 'Bıçak ↑'; $('aRb').textContent = 'Bıçak ↓'; }
+  $('gT').textContent = m.id === 'exc' ? 'Kepçe' : m.id === 'truck' ? 'Kasa' : m.id === 'dozer' ? 'Bıçak önü' : 'Kova';
+}
+function hud(){
+  $('mv').textContent = Math.floor(money).toLocaleString('tr-TR');
+  const J = JOBS[job];
+  if (J) {
+    const p = clamp(J.prog(), 0, 1);
+    $('jobN').textContent = '📋 ' + J.t; $('jobP').textContent = Math.floor(p * 100) + '%'; $('jobBar').firstElementChild.style.width = p * 100 + '%'; $('jobD').textContent = J.d;
+    if (p >= 1) { money += J.rew; $('dT').textContent = J.t + ' tamamlandı!'; $('dR').textContent = '+' + J.rew.toLocaleString('tr-TR') + ' ₺'; $('done').classList.add('show'); job++; save(); }
+  } else { $('jobN').textContent = '⭐ Serbest Çalışma'; $('jobP').textContent = ''; $('jobBar').firstElementChild.style.width = '100%'; $('jobD').textContent = 'Tüm işler bitti! Döküm alanına hafriyat, santrale kum taşıyarak para kazanmaya devam et.'; }
+  const m = MS[active], cap = MDEF[m.id].cap, t = ldTot(m);
+  $('gB').style.width = Math.min(100, t / cap * 100) + '%';
+  $('gT').textContent = ($('gT').textContent.split(':')[0]) + ': ' + t.toFixed(1) + ' / ' + cap + ' m³';
+}
+
+// ====================== Girdi ======================
+const sticks = {L:{x:0, y:0, id:null, el:$('joyL')}, R:{x:0, y:0, id:null, el:$('joyR')}};
+for (const k of ['L', 'R']) {
+  const s = sticks[k];
+  s.el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio(); s.id = e.pointerId; s.el.setPointerCapture(e.pointerId); moveStick(s, e); });
+  s.el.addEventListener('pointermove', e => { if (e.pointerId === s.id) moveStick(s, e); });
+  const end = e => { if (e.pointerId !== s.id) return; s.id = null; s.x = s.y = 0; s.el.firstElementChild.style.transform = ''; };
+  s.el.addEventListener('pointerup', end); s.el.addEventListener('pointercancel', end);
+}
+function moveStick(s, e){
+  const r = s.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, mx = r.width / 2 - 10;
+  let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > mx) { dx *= mx / d; dy *= mx / d; }
+  s.x = dx / mx; s.y = dy / mx;
+  const dz = v => Math.abs(v) < .12 ? 0 : (v - Math.sign(v) * .12) / .88; s.x = dz(s.x); s.y = dz(s.y);
+  s.el.firstElementChild.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+}
+const touches = new Map();
+cv.addEventListener('pointerdown', e => { initAudio(); touches.set(e.pointerId, {x:e.clientX, y:e.clientY}); cam.drag = true; cam.lastDrag = tNow; $('job').classList.remove('open'); });
+cv.addEventListener('pointermove', e => {
+  const t = touches.get(e.pointerId); if (!t) return;
+  if (touches.size === 1) { cam.yaw -= (e.clientX - t.x) * .006; cam.pitch = clamp(cam.pitch + (e.clientY - t.y) * .004, .08, 1.35); }
+  else if (touches.size === 2) {
+    const [a, b] = [...touches.values()]; const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+    t.x = e.clientX; t.y = e.clientY; const d1 = Math.hypot(a.x - b.x, a.y - b.y);
+    cam.dist = clamp(cam.dist * d0 / d1, 6, 45); return;
+  }
+  t.x = e.clientX; t.y = e.clientY; cam.lastDrag = tNow;
+});
+const tEnd = e => { touches.delete(e.pointerId); if (!touches.size) cam.drag = false; };
+cv.addEventListener('pointerup', tEnd); cv.addEventListener('pointercancel', tEnd);
+cv.addEventListener('wheel', e => { cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.1 : .9), 6, 45); });
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === 'Tab') { e.preventDefault(); const m = MS[active]; if (m.id === 'exc') { m.mode = m.mode === 'work' ? 'drive' : 'work'; buildActs(); } } });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+$('camB').onclick = () => { cam.mode = (cam.mode + 1) % 3; cam.dist = CAM_MODES[cam.mode].d; cam.pitch = CAM_MODES[cam.mode].p; cam.yaw = 0; };
+$('job').onclick = () => $('job').classList.toggle('open');
+$('dB').onclick = () => { $('done').classList.remove('show'); const J = JOBS[job]; if (J) { active = J.m; cam.yawS = null; buildMachUI(); buildActs(); $('job').classList.add('open'); } };
+$('hB').onclick = () => $('help').classList.remove('show');
+
+// ====================== Kayıt ======================
+const SAVE = 'santiye3d-v1';
+function b64(arr){ let s = ''; const u = new Uint8Array(arr.buffer); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
+function unb64(s, T){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
+let started = false;
+function save(){
+  if (!started) return;
+  try {
+    const hq = new Int16Array(V), mq = new Uint8Array(V * 4);
+    for (let i = 0; i < V; i++) { hq[i] = Math.round(H[i] * 200); mq[i * 4] = MG[i] * 255; mq[i * 4 + 1] = MSd[i] * 255; mq[i * 4 + 2] = MR[i] * 255; mq[i * 4 + 3] = MF[i] * 255; }
+    const ms = {}; for (const k in MS) { const m = MS[k]; ms[k] = {}; for (const f of ['x', 'z', 'yaw', 'load', 'swing', 'boom', 'stick', 'bkt', 'tilt', 'blade', 'arm', 'tiltB', 'mode']) if (m[f] != null) ms[k][f] = m[f]; }
+    localStorage.setItem(SAVE, JSON.stringify({v:1, h:b64(hq), m:b64(mq), ms, money, job, delivered, active}));
+  } catch (e) {}
+}
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE)); if (!s || s.v !== 1) return false;
+    const hq = unb64(s.h, Int16Array), mq = unb64(s.m, Uint8Array);
+    for (let i = 0; i < V; i++) { H[i] = hq[i] / 200; MG[i] = mq[i * 4] / 255; MSd[i] = mq[i * 4 + 1] / 255; MR[i] = mq[i * 4 + 2] / 255; MF[i] = mq[i * 4 + 3] / 255; }
+    money = s.money; job = s.job; Object.assign(delivered, s.delivered); active = s.active;
+    for (const k in s.ms) { const o = s.ms[k]; MS[k] = newMachine(k, o.x, o.z, o.yaw); Object.assign(MS[k], o); MS[k].y = hAt(o.x, o.z); }
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save);
+
+// ====================== Döngü ======================
+function newGame(){
+  MS = {};
+  MS.exc = newMachine('exc', -2, -3.5, Math.PI);
+  MS.truck = newMachine('truck', 5.5, -6, Math.PI);
+  MS.dozer = newMachine('dozer', -13, 6, Math.PI / 2 + Math.PI);
+  MS.loader = newMachine('loader', 13, -6, Math.PI * .75);
+  money = 0; job = 0; delivered.dump = 0; delivered.sand = 0; active = 'exc';
+}
+let last = 0, saveT = 0, hudT = 0;
+function simStep(dt, L, R){
+  dtG = dt;
+  for (const k in MS) {
+    const m = MS[k], me = k === active;
+    const Li = me ? L : {x:0, y:0}, Ri = me ? R : {x:0, y:0};
+    if (k === 'exc') excUpdate(m, dt, Li, Ri, me); else if (k === 'truck') truckUpdate(m, dt, Li, Ri, me); else if (k === 'dozer') dozerUpdate(m, dt, Li, Ri, me); else loaderUpdate(m, dt, Li, Ri, me);
+  }
+  updParts(dt); relaxStep(); dryStep(dt);
+}
+function frame(ts){
+  const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; tNow += dt; dtG = dt;
+  if (started) {
+    const L = {x:sticks.L.x, y:sticks.L.y}, R = {x:sticks.R.x, y:sticks.R.y};
+    if (keys.w) L.y = -1; if (keys.s) L.y = 1; if (keys.a) L.x = -1; if (keys.d) L.x = 1;
+    if (keys.i) R.y = -1; if (keys.k) R.y = 1; if (keys.j) R.x = -1; if (keys.l) R.x = 1;
+    simStep(dt, L, R); flushTerrain();
+    if (earn > 0) { money += earn; earn = 0; }
+    camUpdate(dt); audioUpdate(dt);
+    hudT -= dt; if (hudT <= 0) { hudT = .3; hud(); }
+    saveT += dt; if (saveT > 12) { saveT = 0; save(); }
+    if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('show');
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+function init(){
+  resize(); genTerrain();
+  let s = 0, c = 0; for (const i of zoneV[0]) { s += Bs[i]; c++; } fBase = s / c;
+  initTerrainGL(); buildWorld(); makeParts();
+  skyVB = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, skyVB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  partVB = gl.createBuffer(); shadVB = gl.createBuffer();
+  newGame(); camUpdate(1);
+  if (localStorage.getItem(SAVE)) $('startB').textContent = 'Devam Et'; else $('reset').style.display = 'none';
+  started = true; started = false; requestAnimationFrame(frame);
+  // başlık arkasında sahne
+  render0();
+}
+function render0(){ calcCam0(); render(); }
+function calcCam0(){ cam.tgt = [0, 1, -6]; cam.eye = [16, 9, 6]; }
+function start(fresh){
+  if (fresh) { localStorage.removeItem(SAVE); genTerrain(); writeRows(0, NV - 1); gl.bindBuffer(gl.ARRAY_BUFFER, terrVB); gl.bufferData(gl.ARRAY_BUFFER, TD, gl.DYNAMIC_DRAW); newGame(); }
+  else if (load()) { writeRows(0, NV - 1); gl.bindBuffer(gl.ARRAY_BUFFER, terrVB); gl.bufferData(gl.ARRAY_BUFFER, TD, gl.DYNAMIC_DRAW); }
+  started = true; $('title').style.display = 'none'; document.body.classList.remove('pre');
+  for (const k in MS) groundFollow(MS[k], 1);
+  buildMachUI(); buildActs(); hud();
+  if (!localStorage.getItem(SAVE + '-help')) { $('help').classList.add('show'); localStorage.setItem(SAVE + '-help', '1'); }
+  $('job').classList.add('open'); setTimeout(() => $('job').classList.remove('open'), 7000);
+  save();
+}
+$('startB').onclick = () => { initAudio(); start(false); };
+$('reset').onclick = () => { if (confirm('Tüm ilerleme silinsin mi?')) { initAudio(); start(true); } };
+init();
+window.G = {toward(tg, sec){ const m = MS.exc; for (let i = 0; i < sec * 30; i++) { const L = {x:tg.swing != null ? clamp(-(tg.swing - m.swing) * 4, -1, 1) : 0, y:tg.boom != null ? clamp(-(tg.boom - m.boom) * 4, -1, 1) : 0}; const R = {x:tg.bkt != null ? clamp(-(tg.bkt - m.bkt) * 3, -1, 1) : 0, y:tg.stick != null ? clamp(-(tg.stick - m.stick) * 3, -1, 1) : 0}; simStep(1 / 30, L, R); } flushTerrain(); }, dbg(){ const m = MS.exc, F = excFrames(m); const pts = BKT_PTS.map(q => { const w = M4.xp(F.bktM, ...q); return [w.map(v => +v.toFixed(2)), +hAt(w[0], w[2]).toFixed(2)]; }); return {open:bucketOpenY(F.bktM).toFixed(2), pts}; }, sim(n, L, R){ for (let i = 0; i < n; i++) simStep(1 / 30, L || {x:0, y:0}, R || {x:0, y:0}); flushTerrain(); }, set active(v){ active = v; }, get active(){ return active; }, get MS(){ return MS; }, get job(){ return job; }, set job(v){ job = v; }, delivered, cam, sticks, keys, JOBS, hAt, start, get money(){ return money; }};
+</script>
+</body>
+</html>
