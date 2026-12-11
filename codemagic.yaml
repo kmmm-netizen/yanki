@@ -1,0 +1,91 @@
+# Yankı - Codemagic iOS derleme ve App Store Connect'e yükleme
+# Mac gerekmez: Codemagic bulutta Mac üzerinde derler, imzalar ve TestFlight'a yükler.
+#
+# Kurulumdan önce değiştir:
+#   1) integrations.app_store_connect: Codemagic'te eklediğin API anahtarının ADI
+#   2) APP_STORE_APPLE_ID: App Store Connect > Uygulama > App Information > "Apple ID" (sadece rakamlar)
+
+workflows:
+  yanki-ios:
+    name: Yankı iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Yanki
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.furkankamaci.yanki
+      vars:
+        APP_STORE_APPLE_ID: 0000000000
+        BUNDLE_ID: com.furkankamaci.yanki
+      node: latest
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Paketleri kur
+        script: npm install
+
+      - name: iOS projesini oluştur
+        script: |
+          if [ ! -d ios ]; then npx cap add ios; fi
+          npx cap sync ios
+
+      - name: İkon ve açılış ekranı
+        script: |
+          npx @capacitor/assets generate --ios \
+            --iconBackgroundColor '#24512a' \
+            --splashBackgroundColor '#24512a' \
+            --splashBackgroundColorDark '#24512a'
+
+      - name: Uygulama ayarları (dikey ekran, yalnız iPhone, şifreleme beyanı)
+        script: |
+          PLIST=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Delete :UISupportedInterfaceOrientations" $PLIST || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" $PLIST
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $PLIST
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" $PLIST || true
+          $PB -c "Delete :ITSAppUsesNonExemptEncryption" $PLIST || true
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $PLIST
+          $PB -c "Delete :UIStatusBarHidden" $PLIST || true
+          $PB -c "Add :UIStatusBarHidden bool true" $PLIST
+          $PB -c "Delete :UIViewControllerBasedStatusBarAppearance" $PLIST || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $PLIST
+          $PB -c "Delete :UIRequiresFullScreen" $PLIST || true
+          $PB -c "Add :UIRequiresFullScreen bool true" $PLIST
+          $PB -c "Set :CFBundleDisplayName Yankı" $PLIST || $PB -c "Add :CFBundleDisplayName string Yankı" $PLIST
+          # Yalnız iPhone (iPad ekran görüntüsü gerekmesin)
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+
+      - name: İmzalama profillerini uygula
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Sürüm numarası
+        script: |
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          LATEST=${LATEST:-0}
+          cd ios/App
+          agvtool new-version -all $((LATEST + 1))
+          agvtool new-marketing-version 1.0
+
+      - name: IPA derle
+        script: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+          else
+            xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          fi
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

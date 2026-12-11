@@ -1,0 +1,11 @@
+{
+  "appId": "com.furkankamaci.yanki",
+  "appName": "Yankı",
+  "webDir": "www",
+  "backgroundColor": "#24512a",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#24512a"
+  }
+}
