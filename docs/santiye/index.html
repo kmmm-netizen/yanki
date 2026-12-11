@@ -182,12 +182,12 @@ uniform vec4 uZ[4]; uniform vec4 uZC[4]; uniform float uZY, uT;
 void main(){
   vec3 n = normalize(vN); vec2 p = vP.xz;
   float n1 = nz(p * .09), n2 = nz(p * .7), n3 = nz(p * 3.1), n4 = nz(p * 11.), n5 = nz(p * 29.);
-  vec3 grass = mix(vec3(.27,.36,.13), vec3(.43,.47,.20), n1) * (.82 + .3 * n2) * (.86 + .22 * n4);
-  grass = mix(grass, vec3(.47,.42,.24), smoothstep(.55,.8,n2) * .45);
-  vec3 dirt = mix(vec3(.40,.29,.19), vec3(.50,.38,.26), n2) * (.78 + .3 * n3) * (.9 + .16 * n5);
+  vec3 grass = mix(vec3(.26,.44,.12), vec3(.45,.60,.20), n1) * (.82 + .3 * n2) * (.86 + .22 * n4);
+  grass = mix(grass, vec3(.52,.50,.24), smoothstep(.6,.85,n2) * .35);
+  vec3 dirt = mix(vec3(.48,.31,.18), vec3(.60,.42,.26), n2) * (.78 + .3 * n3) * (.9 + .16 * n5);
   vec3 fresh = mix(vec3(.25,.17,.10), vec3(.34,.23,.14), n3) * (.7 + .45 * n4) * (.85 + .2 * n5);
   vec3 sand = mix(vec3(.78,.66,.45), vec3(.86,.75,.55), n2) * (.9 + .12 * n4) * (.95 + .07 * n5);
-  vec3 grav = mix(vec3(.47,.45,.41), vec3(.63,.61,.57), n4) * (.75 + .35 * n5);
+  vec3 grav = mix(vec3(.44,.45,.47), vec3(.66,.67,.69), n4) * (.7 + .4 * n5) * (.85 + .2 * nz(p * 60.));
   float g = vM.x * smoothstep(.42, .22, 1. - n.y), s = vM.y, r = vM.z, fr = vM.w;
   float d = max(0., 1. - g - s - r);
   vec3 col = grass * g + sand * s + grav * r + mix(dirt, fresh, fr) * d;
@@ -228,7 +228,7 @@ const progSky = program(`
 attribute vec2 aPos; varying vec2 vP; void main(){ vP = aPos; gl_Position = vec4(aPos, .9999, 1.); }`,
 P_HEAD + `varying vec2 vP; uniform vec3 uF, uR, uU, uSun, uFogC; uniform vec2 uK;
 void main(){ vec3 d = normalize(uF + uR * vP.x * uK.x + uU * vP.y * uK.y);
-  float y = d.y; vec3 zen = vec3(.30,.52,.80), hor = uFogC;
+  float y = d.y; vec3 zen = vec3(.22,.50,.88), hor = uFogC;
   vec3 c = mix(hor, zen, pow(clamp(y, 0., 1.), .55));
   float s = max(dot(d, uSun), 0.); c += vec3(1., .85, .6) * pow(s, 60.) * .8 + vec3(1., .9, .7) * pow(s, 6.) * .12;
   if (y < 0.) c = uFogC;
@@ -299,7 +299,7 @@ class GB {
       F = nf;
     }
     const W = V.map((v, i) => { const j = 1 + (jit || 0) * (hash2(i * 7 + 3, (rx * 100) | 0) - .5); return [v[0] * rx * j, v[1] * ry * j, v[2] * rz * j]; });
-    for (const [a, b, c] of F) this.tri(m, W[a], W[c], W[b], col);
+    for (const [a, b, c] of F) this.triR(m, W[a], W[c], W[b], col, [0, 0, 0]);
   }
   build(){
     return this.list.filter(c => c.i.length).map(c => {
@@ -340,6 +340,10 @@ function genTerrain(){
     if (ds < 6.5) { h += 3.6 * Math.pow(Math.max(0, 1 - ds / 6.2), 1.2); s = sstep(6.6, 5.6, ds); g *= 1 - s; }
     // döküm ve santral zemini
     if (inR([18, 14, 31, 27], x, z)) g *= .2;
+    const rocky = sstep(42, 52, r) * sstep(.45, .62, fbm(x * .06 + 21, z * .06 + 9));
+    if (rocky > 0) { gr = Math.max(gr, rocky); g *= 1 - rocky; h += rocky * 3.5 * fbm(x * .2, z * .2); }
+    const dg = Math.hypot(x + 9, z + 25);
+    if (dg < 6) { h += 3.0 * Math.pow(Math.max(0, 1 - dg / 5.6), 1.1); const k = sstep(6.2, 5.0, dg); gr = Math.max(gr, k); g *= 1 - k; }
     if (inR([-30, -31, -18, -19], x, z)) { gr = Math.max(gr, .6); g *= .2; }
     Bs[i] = h;
     // yol alanında tümsekler
@@ -483,6 +487,27 @@ function buildWorld(){
       }
       colliders.push({x, z, r:.6});
     }
+    // kayalar
+    const rock = (x, z, sc) => {
+      const y = hAt(x, z); const sh = .42 + rand() * .2, col = [sh, sh * 1.01, sh * 1.04, .15];
+      g.blob(chain(M4.T(x, y + sc * .25, z), M4.ry(rand() * 6)), sc * (1 + rand() * .5), sc * (.6 + rand() * .3), sc, col, .55, 1);
+    };
+    for (let k = 0; k < 70; k++) { const a = rand() * 6.283, r = 35 + rand() * 20; rock(Math.cos(a) * r, Math.sin(a) * r, .4 + rand() * 1.4); }
+    for (let k = 0; k < 14; k++) { const a = rand() * 6.283, r = 6 + rand() * 3; rock(-9 + Math.cos(a) * r, -25 + Math.sin(a) * r, .3 + rand() * .5); }
+    for (const [x, z] of [[-31, 22], [-30, 28], [30, -8], [31, -2], [-12, 30], [14, 30], [-31, -12]]) { rock(x, z, .6 + rand() * .5); colliders.push({x, z, r:.9}); }
+    // çimen öbekleri
+    for (let k = 0; k < 420; k++) {
+      const a = rand() * 6.283, r = 34 + rand() * 22, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (Math.abs(x - 2) < 4 && z > 30) continue;
+      const y = hAt(x, z), sc = .5 + rand() * .7, cc = [.22 + rand() * .12, .42 + rand() * .15, .1, 0];
+      for (let j = 0; j < 3; j++) g.cone(chain(M4.T(x + (rand() - .5) * .4, y - .02, z + (rand() - .5) * .4), M4.rz((rand() - .5) * .5), M4.rx((rand() - .5) * .5)), .07 * sc, (.45 + rand() * .35) * sc, 4, cc);
+    }
+    // ahşap çit (dış yol)
+    for (let k = 0; k < 18; k++) {
+      const z = 36 + k * 2.2, y = hAt(-3, z);
+      g.box(M4.T(-3, y + .5, z), .14, 1.0, .14, [.45, .3, .17, 0]);
+      if (k < 17) { const y2 = hAt(-3, z + 1.1); for (const hh of [.35, .75]) g.box(M4.T(-3, y2 + hh, z + 1.1), .07, .1, 2.2, [.52, .36, .2, 0]); }
+    }
     // çit
     const fence = (x0, z0, x1, z1) => {
       const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3);
@@ -535,7 +560,7 @@ function buildWorld(){
 }
 
 // ====================== Makine parçaları (detaylı) ======================
-const YEL = [.96, .70, .04, .4], YEL2 = [.86, .6, .03, .35], DK = [.12, .12, .13, .2], DK2 = [.2, .2, .22, .3], GL = [.16, .26, .34, 1], STEEL = [.45, .46, .48, .65], CHR = [.88, .89, .9, 1], BLK = [.07, .07, .08, .25], RUB = [.06, .06, .065, .08], LITE = [1, .97, .85, .9], ORG = [1, .5, .05, .5];
+const YEL = [.96, .70, .04, .4], YEL2 = [.86, .6, .03, .35], DK = [.12, .12, .13, .2], DK2 = [.2, .2, .22, .3], GL = [.16, .26, .34, 1], STEEL = [.45, .46, .48, .65], CHR = [.72, .74, .77, 1], BLK = [.07, .07, .08, .25], RUB = [.06, .06, .065, .08], LITE = [1, .97, .85, .9], ORG = [1, .5, .05, .5];
 const PARTS = {};
 // profili (y,z) X boyunca x0..x1 aralığında uzat
 function extrude(g, m, pts, x0, x1, col, ref){
@@ -593,18 +618,20 @@ function trackAssembly(g, L, R, w, yc, frameCol, rollers){
   for (const s of [-1, 1]) g.box(M4.T(s * (wi * .4 + .02), yc - R * .55, 0), .04, .12, L - .6, frameCol);
 }
 function tire(g, m, r, w, rimCol, chev){
-  g.cyl(chain(m, M4.ry(Math.PI / 2)), r * .97, w, 22, RUB);
-  g.cyl(chain(m, M4.ry(Math.PI / 2)), r * .82, w + .02, 22, [.09, .09, .1, .15]);
-  const n = Math.round(r * 22);
+  g.cyl(chain(m, M4.ry(Math.PI / 2)), r * .93, w, 24, RUB);
+  for (const s of [-1, 1]) g.cyl(chain(m, M4.T(s * w * .42, 0, 0), M4.ry(Math.PI / 2)), r * .95, w * .16, 24, [.08, .08, .085, .1]);
+  const n = Math.round(r * 18);
   for (let k = 0; k < n; k++) {
     const a = k / n * Math.PI * 2;
-    if (chev) { for (const s of [-1, 1]) g.box(chain(m, M4.rx(a), M4.T(s * w * .25, r * .98, 0), M4.ry(s * .5)), w * .45, r * .07, r * .09, RUB); }
-    else g.box(chain(m, M4.rx(a), M4.T(0, r * .98, 0)), w * .9, r * .05, r * .08, RUB);
+    if (chev) { for (const s of [-1, 1]) g.box(chain(m, M4.rx(a), M4.T(s * w * .24, r * .96, 0), M4.ry(s * .55)), w * .5, r * .12, r * .16, RUB); }
+    else { g.box(chain(m, M4.rx(a), M4.T(-w * .22, r * .95, 0)), w * .4, r * .09, r * .14, RUB); g.box(chain(m, M4.rx(a + Math.PI / n), M4.T(w * .22, r * .95, 0)), w * .4, r * .09, r * .14, RUB); }
   }
   for (const s of [-1, 1]) {
-    g.cyl(chain(m, M4.T(s * (w / 2 + .005), 0, 0), M4.ry(Math.PI / 2)), r * .58, .03, 18, rimCol);
-    g.cyl(chain(m, M4.T(s * (w / 2 + .02), 0, 0), M4.ry(Math.PI / 2)), r * .2, .05, 10, STEEL);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.cyl(chain(m, M4.T(s * (w / 2 + .03), Math.cos(a) * r * .32, Math.sin(a) * r * .32), M4.ry(Math.PI / 2)), r * .035, .04, 6, CHR); }
+    g.cyl(chain(m, M4.T(s * (w / 2 - .02), 0, 0), M4.ry(Math.PI / 2)), r * .6, .06, 20, rimCol);
+    g.cyl(chain(m, M4.T(s * (w / 2 - .05), 0, 0), M4.ry(Math.PI / 2)), r * .66, .03, 20, [.05, .05, .05, .1]);
+    g.cyl(chain(m, M4.T(s * (w / 2 + .02), 0, 0), M4.ry(Math.PI / 2)), r * .24, .08, 12, rimCol);
+    g.cyl(chain(m, M4.T(s * (w / 2 + .06), 0, 0), M4.ry(Math.PI / 2)), r * .1, .06, 8, STEEL);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; g.cyl(chain(m, M4.T(s * (w / 2 + .04), Math.cos(a) * r * .36, Math.sin(a) * r * .36), M4.ry(Math.PI / 2)), r * .04, .05, 6, CHR); }
   }
 }
 function cab(g, m, w, h, d, frame, roofCol){
@@ -660,6 +687,7 @@ function makeParts(){
     mirror(g, M4.T(1.3, 1.2, 1.15), 1);
     // çalışma lambası
     g.box(M4.T(.5, 2.62, 1.05), .18, .1, .08, LITE);
+    g.cyl(chain(M4.T(.95, 2.67, .1), M4.rx(Math.PI / 2)), .08, .14, 10, ORG);
     // bom ayağı
     g.box(M4.T(-.15, .85, .95), .8, .6, .7, YEL2);
     // uyarı şeritleri
@@ -692,7 +720,7 @@ function makeParts(){
   });
   PARTS.bucket = mesh(g => { // açıklık -Y, uç +Z
     const pr = [[.05, -.05], [.3, .06], [.48, .28], [.56, .6], [.54, .92], [.47, 1.2], [.42, 1.36]];
-    const W = 1.15, c = [.92, .66, .05, .35];
+    const W = 1.15, c = [.34, .34, .35, .45];
     extrude(g, M4.id(), pr, -W / 2, W / 2, c, [0, -1, .7]);
     const inner = pr.map(([y, z]) => [y - .05, z]);
     extrude(g, M4.id(), inner, -W / 2 + .04, W / 2 - .04, [.24, .22, .2, .2], [0, 1, .7]);
@@ -711,49 +739,57 @@ function makeParts(){
   PARTS.link = mesh(g => { g.box(M4.T(0, 0, .5), 1, 1, 1, YEL2); });
   PARTS.mound = mesh(g => { g.blob(M4.id(), 1, 1, 1, [.36, .25, .16, .05], .3, 2); });
   // ---------- Kamyon ----------
-  const TRK = [.82, .14, .1, .5], TRK2 = [.66, .1, .08, .4];
+  const TY = [.97, .72, .05, .45], TY2 = [.86, .6, .04, .4];
   PARTS.truck = mesh(g => {
-    for (const s of [-1, 1]) g.box(M4.T(s * .45, .95, -.4), .18, .35, 7.5, BLK);
-    for (let k = 0; k < 5; k++) g.box(M4.T(0, .95, -3.5 + k * 1.6), .9, .2, .12, BLK);
+    for (const s of [-1, 1]) g.box(M4.T(s * .5, 1.0, -.2), .2, .38, 8.2, BLK);
+    for (let k = 0; k < 6; k++) g.box(M4.T(0, 1.0, -3.8 + k * 1.5), 1.0, .22, .14, BLK);
+    // uzun motor kaputu
+    g.box(M4.T(0, 1.75, 3.35), 1.7, 1.0, 2.0, TY);
+    g.box(chain(M4.T(0, 2.3, 3.25), M4.rx(.06)), 1.6, .14, 1.9, TY2);
+    for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) g.box(M4.T(s * .86, 1.65 + k * .12, 3.0), .02, .05, .9, DK); }
+    // ızgara
+    g.box(M4.T(0, 1.68, 4.36), 1.45, 1.08, .08, CHR);
+    g.box(M4.T(0, 1.68, 4.4), 1.25, .9, .04, BLK);
+    for (let k = 0; k < 9; k++) g.box(M4.T(-.56 + k * .14, 1.68, 4.42), .05, .86, .03, CHR);
+    for (const s of [-1, 1]) { g.cyl(M4.T(s * .98, 1.55, 4.3), .17, .12, 14, CHR); g.cyl(M4.T(s * .98, 1.55, 4.35), .13, .04, 14, LITE); g.box(M4.T(s * 1.0, 1.25, 4.3), .2, .12, .05, [1, .6, .1, .8]); }
+    // tampon
+    g.box(M4.T(0, .98, 4.5), 2.55, .32, .3, CHR);
+    // çamurluklar
+    for (const s of [-1, 1]) { g.box(M4.T(s * 1.12, 1.38, 3.35), .65, .1, 1.7, TY); g.box(chain(M4.T(s * 1.12, 1.15, 4.18), M4.rx(-.7)), .65, .1, .5, TY); g.box(chain(M4.T(s * 1.12, 1.15, 2.5), M4.rx(.7)), .65, .1, .5, TY); }
     // kabin
-    const C = M4.T(0, 2.15, 3.05);
-    g.box(chain(C, M4.T(0, -.55, 0)), 2.5, .95, 1.9, TRK);
-    g.box(chain(C, M4.T(0, .45, -.1)), 2.5, 1.05, 1.7, TRK);
-    g.box(chain(C, M4.T(0, 1.02, -.15)), 2.4, .1, 1.6, TRK2);
-    g.box(chain(C, M4.T(0, .45, .78), M4.rx(-.08)), 2.3, .95, .04, GL);
-    for (const s of [-1, 1]) { g.box(chain(C, M4.T(s * 1.26, .5, .25)), .03, .8, .9, GL); g.box(chain(C, M4.T(s * 1.27, -.1, .3)), .02, .5, .02, DK); }
-    g.box(chain(C, M4.T(0, 1.0, .85)), 2.3, .12, .2, DK);
-    // ızgara, tampon, farlar
-    g.box(chain(C, M4.T(0, -.45, .96)), 1.5, .7, .05, DK2);
-    for (let k = 0; k < 6; k++) g.box(chain(C, M4.T(0, -.72 + k * .11, .99)), 1.45, .04, .03, CHR);
-    g.box(chain(C, M4.T(0, -1.12, .98)), 2.5, .3, .25, DK2);
-    for (const s of [-1, 1]) { g.box(chain(C, M4.T(s * .98, -.75, .97)), .4, .2, .05, LITE); g.box(chain(C, M4.T(s * .98, -1.1, 1.1)), .3, .12, .03, [1, .6, .1, .8]); }
-    for (const s of [-1, 1]) mirror(g, chain(C, M4.T(s * 1.3, .7, .7)), s);
-    // basamak ve çamurluk
-    for (const s of [-1, 1]) { g.box(chain(C, M4.T(s * 1.15, -1.0, .1)), .3, .05, .5, STEEL); g.box(M4.T(s * 1.05, 1.18, 3.0), .55, .06, 1.3, DK2); }
-    // yakıt deposu, egzoz, hava tankı
-    g.cyl(M4.T(-1.0, .95, 1.3), .32, 1.2, 16, STEEL);
-    g.cyl(chain(M4.T(.95, 2.3, 1.95), M4.rx(Math.PI / 2)), .08, 2.6, 10, DK);
-    g.cyl(M4.T(.95, .85, .8), .18, .9, 10, DK2);
-    for (const s of [-1, 1]) g.box(M4.T(s * 1.12, 1.2, -2.1), .5, .05, 2.4, DK2);
-    g.box(M4.T(0, .7, -4.15), 2.3, .2, .12, DK2);
-    for (const s of [-1, 1]) g.box(M4.T(s * 1.0, .75, -4.2), .25, .12, .03, [.9, .1, .05, .9]);
+    const C = M4.T(0, 2.4, 1.6);
+    g.box(chain(C, M4.T(0, -.25, 0)), 2.4, 1.6, 1.55, TY);
+    g.box(chain(C, M4.T(0, .62, 0)), 2.3, .14, 1.5, TY2);
+    g.box(chain(C, M4.T(0, .2, .79), M4.rx(-.06)), 2.1, .72, .04, GL);
+    g.box(chain(C, M4.T(0, .2, .8)), .06, .74, .06, TY2);
+    for (const s of [-1, 1]) { g.box(chain(C, M4.T(s * 1.21, .2, .15)), .03, .7, 1.0, GL); g.box(chain(C, M4.T(s * 1.215, -.45, .2)), .02, .55, .02, DK); }
+    for (const s of [-1, 1]) mirror(g, chain(C, M4.T(s * 1.25, .35, .7)), s);
+    g.box(chain(C, M4.T(0, .74, .55)), 1.2, .1, .25, LITE);
+    // egzoz bacaları ve hava filtreleri
+    for (const s of [-1, 1]) { g.cyl(chain(M4.T(s * 1.05, 3.0, .7), M4.rx(Math.PI / 2)), .1, 2.6, 12, CHR); g.cyl(chain(M4.T(s * 1.05, 4.3, .7), M4.rx(Math.PI / 2)), .11, .05, 12, DK); g.cyl(M4.T(s * 1.2, 2.0, 2.75), .17, .45, 14, DK2); }
+    // yakıt depoları, basamaklar
+    for (const s of [-1, 1]) { g.cyl(M4.T(s * 1.0, 1.0, .9), .3, 1.1, 18, STEEL); g.box(M4.T(s * 1.15, .55, 1.8), .35, .06, .45, STEEL); }
+    // arka çamurluklar ve lambalar
+    for (const s of [-1, 1]) g.box(M4.T(s * 1.12, 1.32, -2.0), .6, .06, 2.7, BLK);
+    g.box(M4.T(0, .75, -4.2), 2.3, .22, .14, DK2);
+    for (const s of [-1, 1]) g.box(M4.T(s * 1.0, .8, -4.28), .28, .14, .03, [.9, .1, .05, .9]);
   });
-  PARTS.wheel = mesh(g => tire(g, M4.id(), .55, .4, [.75, .75, .77, .6], false));
-  PARTS.wheel2 = mesh(g => { tire(g, M4.T(-.22, 0, 0), .55, .36, [.75, .75, .77, .6], false); tire(g, M4.T(.22, 0, 0), .55, .36, [.75, .75, .77, .6], false); });
-  PARTS.bed = mesh(g => { // pivot arkada (z=0), ileri +Z
-    const c = [.9, .58, .06, .35], c2 = [.74, .46, .05, .3];
-    g.box(M4.T(0, .1, 3.0), 2.4, .2, 6.0, c);
+  PARTS.wheel = mesh(g => tire(g, M4.id(), .62, .48, TY, false));
+  PARTS.wheel2 = mesh(g => { tire(g, M4.T(-.24, 0, 0), .62, .42, TY, false); tire(g, M4.T(.24, 0, 0), .62, .42, TY, false); });
+  PARTS.bed = mesh(g => { // pivot arkada (z=0), ileri +Z, uzunluk 5
+    const c = [.97, .72, .05, .4], c2 = [.85, .6, .04, .35], L = 5.0;
+    g.box(M4.T(0, .1, L / 2), 2.45, .2, L, c);
     for (const s of [-1, 1]) {
-      g.box(chain(M4.T(s * 1.2, .75, 3.0), M4.rz(s * .08)), .1, 1.3, 6.0, c);
-      for (let k = 0; k <= 6; k++) g.box(chain(M4.T(s * 1.28, .72, .2 + k * .93), M4.rz(s * .08)), .07, 1.25, .1, c2);
-      g.box(M4.T(s * 1.27, 1.42, 3.0), .14, .1, 6.0, c2);
+      g.box(M4.T(s * 1.2, .8, L / 2), .1, 1.4, L, c);
+      for (let k = 0; k <= 5; k++) g.box(M4.T(s * 1.29, .78, .2 + k * .92), .1, 1.36, .14, c2);
+      g.box(M4.T(s * 1.29, 1.53, L / 2), .16, .12, L, c2);
+      g.box(M4.T(s * 1.29, .12, L / 2), .16, .14, L, c2);
     }
-    g.box(M4.T(0, .85, 6.0), 2.5, 1.5, .12, c);
-    g.box(chain(M4.T(0, 1.6, 6.35), M4.rx(-.25)), 2.5, .08, .8, c);
-    for (let k = 0; k < 4; k++) g.box(M4.T(0, .3 + k * .35, 6.07), 2.4, .06, .05, c2);
-    g.box(chain(M4.T(0, .35, -.05), M4.rx(.35)), 2.4, .08, .5, c2);
-    for (const s of [-1, 1]) g.box(M4.T(s * .45, -.05, 3.0), .15, .15, 5.8, c2);
+    g.box(M4.T(0, .95, L), 2.5, 1.7, .14, c);
+    g.box(chain(M4.T(0, 1.85, L + .45), M4.rx(-.12)), 2.55, .1, 1.0, c);
+    for (let k = 0; k < 4; k++) g.box(M4.T(0, .35 + k * .38, L + .08), 2.4, .08, .06, c2);
+    g.box(chain(M4.T(0, .4, -.08), M4.rx(.45)), 2.4, .1, .7, c2);
+    for (const s of [-1, 1]) g.box(M4.T(s * .5, -.06, L / 2), .16, .16, L - .2, BLK);
   });
   // ---------- Dozer ----------
   PARTS.dozTrack = mesh(g => trackAssembly(g, 2.9, .48, .6, .5, DK2, 6));
@@ -809,28 +845,36 @@ function makeParts(){
     cab(g, M4.T(0, 2.55, -.35), 1.6, 1.6, 1.45, DK, YEL);
     for (const s of [-1, 1]) { mirror(g, M4.T(s * .95, 2.9, .3), s); g.box(M4.T(s * .6, 3.45, .4), .14, .1, .08, LITE); }
     g.box(M4.T(0, 1.7, -3.15), 1.5, .2, .1, ORG);
+    for (let k = 0; k < 5; k++) g.box(M4.T(1.02, .6 + k * .32, -.55), .06, .05, .5, STEEL);
+    for (const z of [-.8, -.3]) g.box(M4.T(1.02, 1.25, z), .05, 1.5, .05, STEEL);
+    g.cyl(chain(M4.T(.55, 3.47, -.9), M4.rx(Math.PI / 2)), .09, .14, 10, ORG);
+    for (const s of [-1, 1]) g.cyl(chain(M4.T(s * .7, 2.15, -1.6), M4.rx(Math.PI / 2)), .025, .5, 6, YEL);
+    g.cyl(chain(M4.T(0, 2.4, -1.6), M4.ry(Math.PI / 2)), .025, 1.4, 6, YEL);
   });
-  PARTS.lwheel = mesh(g => tire(g, M4.id(), .82, .62, YEL2, true));
+  PARTS.lwheel = mesh(g => tire(g, M4.id(), .9, .72, YEL, true));
+  const ARM = [.17, .17, .18, .45];
   PARTS.larm = mesh(g => { // pivot -> kova pimi (0,0,2.75)
     for (const s of [-1, 1]) {
-      boxBetween(g, M4.T(s * .78, 0, 0), [0, 0, -.1], [0, .4, 1.3], .18, .45, YEL);
-      boxBetween(g, M4.T(s * .78, 0, 0), [0, .4, 1.3], [0, 0, 2.8], .18, .42, YEL);
-      g.cyl(chain(M4.T(s * .78, 0, 0), M4.ry(Math.PI / 2)), .16, .24, 10, STEEL);
-      g.cyl(chain(M4.T(s * .78, 0, 2.75), M4.ry(Math.PI / 2)), .14, .24, 10, STEEL);
+      boxBetween(g, M4.T(s * .8, 0, 0), [0, 0, -.1], [0, .45, 1.3], .2, .5, ARM);
+      boxBetween(g, M4.T(s * .8, 0, 0), [0, .45, 1.3], [0, 0, 2.8], .2, .46, ARM);
+      g.cyl(chain(M4.T(s * .8, 0, 0), M4.ry(Math.PI / 2)), .17, .26, 12, STEEL);
+      g.cyl(chain(M4.T(s * .8, 0, 2.75), M4.ry(Math.PI / 2)), .15, .26, 12, STEEL);
     }
-    g.box(M4.T(0, .35, 1.4), 1.5, .3, .35, YEL2);
-    g.box(M4.T(0, .75, 1.35), .3, .8, .25, YEL2);
+    g.box(M4.T(0, .38, 1.4), 1.6, .32, .38, ARM);
+    g.box(M4.T(0, .8, 1.35), .34, .85, .28, ARM);
+    for (const s of [-1, 1]) boxBetween(g, M4.T(s * .62, 0, 0), [0, .55, .2], [0, .2, 2.3], .06, .06, BLK);
   });
   PARTS.lbucket = mesh(g => { // açıklık +Y/+Z
-    const W = 2.75, c = [.92, .66, .05, .35];
+    const W = 2.85, c = [.34, .34, .35, .45];
     const pr = [[.75, -.08], [.4, -.18], [.05, -.2], [-.25, -.12], [-.42, .1], [-.47, .45], [-.47, 1.35]];
     extrude(g, M4.id(), pr, -W / 2, W / 2, c, [0, 1, 1.2]);
     extrude(g, M4.id(), pr.map(([y, z]) => [y + .04, z + .04]), -W / 2 + .05, W / 2 - .05, [.24, .22, .2, .2], [0, -1, -1]);
     for (const s of [-1, 1]) fanSide(g, M4.id(), [...pr, [.15, 1.3], [.75, -.08]], s * W / 2, [.05, .4], c);
     g.box(M4.T(0, -.47, 1.42), W, .06, .18, CHR);
-    g.box(M4.T(0, .6, -.2), W - .2, .15, .15, YEL2);
-    for (const s of [-1, 1]) g.box(M4.T(s * .78, .2, -.25), .12, .55, .25, YEL2);
-    g.box(M4.T(0, .5, -.25), .28, .3, .25, YEL2);
+    g.box(M4.T(0, .6, -.2), W - .2, .15, .15, c);
+    for (const s of [-1, 1]) g.box(M4.T(s * .8, .2, -.25), .12, .55, .25, ARM);
+    g.box(M4.T(0, .5, -.25), .28, .3, .25, ARM);
+    for (let k = 0; k < 4; k++) g.box(M4.T(-1.0 + k * .67, -.05, -.24), .08, .7, .06, [.28, .28, .29, .4]);
   });
 }
 // ---------- Marka çıkartmaları (KAMAÇ Makine) ----------
@@ -883,12 +927,12 @@ function makeDecals(){
   DECALS.boom = decalMesh(both({x:.29, y:.5, z:1.32, w:1.9, h:.4, k:DEC.LOGO, r:boomR, r2:-boomR}));
   const stR = Math.atan2(-.5, 3.45);
   DECALS.stick = decalMesh(both({x:.215, y:.27, z:1.15, w:1.15, h:.29, k:DEC.KX, r:stR, r2:-stR}));
-  DECALS.truck = decalMesh(both({x:1.265, y:1.72, z:3.05, w:1.15, h:.29, k:DEC.LOGOW}));
-  DECALS.bed = decalMesh(both({x:1.33, y:.8, z:3.0, w:3.0, h:.6, k:DEC.LOGO}));
+  DECALS.truck = decalMesh([...both({x:1.22, y:2.0, z:1.65, w:1.1, h:.28, k:DEC.LOGO}), ...both({x:.87, y:1.95, z:3.8, w:.7, h:.18, k:DEC.KT})]);
+  DECALS.bed = decalMesh(both({x:1.35, y:.8, z:2.3, w:2.6, h:.55, k:DEC.LOGO}));
   DECALS.dozer = decalMesh([...both({x:.885, y:1.38, z:-.45, w:1.25, h:.32, k:DEC.LOGO}), ...both({x:.885, y:.98, z:-.45, w:.55, h:.17, k:DEC.KD})]);
   DECALS.loader = decalMesh([...both({x:.965, y:1.62, z:-1.45, w:1.1, h:.28, k:DEC.LOGO}), ...both({x:.965, y:1.22, z:-1.45, w:.75, h:.2, k:DEC.KL})]);
   const amR = Math.atan2(-.4, 1.5);
-  DECALS.larm = decalMesh(both({x:.88, y:.2, z:2.05, w:1.05, h:.25, k:DEC.LOGO, r:amR, r2:-amR}));
+  DECALS.larm = decalMesh(both({x:.91, y:.2, z:2.05, w:1.05, h:.25, k:DEC.LOGOW, r:amR, r2:-amR}));
 }
 let decalQueue = [];
 function decal(name, M){ if (!passDepth) decalQueue.push([DECALS[name], M]); }
@@ -920,7 +964,7 @@ function cylBetween(a, b, r, r2){ // a'dan b'ye uzanan nesne matrisi
 const MATC = [[.36, .25, .16], [.82, .7, .5], [.55, .53, .5]];
 const MDEF = {
   exc:{n:'Ekskavatör', ico:'🏗️', len:4.6, wid:2.9, vmax:2.2, turn:.6, track:true, cap:1.8, circ:[[0, 1.6], [0, -1.2]]},
-  truck:{n:'Kamyon', ico:'🚛', len:8.2, wid:2.5, vmax:9, wb:5.2, track:false, cap:10, circ:[[0, 2.8], [0, 0], [0, -2.8]]},
+  truck:{n:'Kamyon', ico:'🚛', len:8.8, wid:2.6, vmax:9, wb:5.4, track:false, cap:10, circ:[[0, 3.0], [0, 0], [0, -3.0]]},
   dozer:{n:'Dozer', ico:'🚜', len:4.4, wid:2.8, vmax:3.2, turn:.8, track:true, cap:4, circ:[[0, 1.2], [0, -1.1]]},
   loader:{n:'Yükleyici', ico:'🚧', len:6.5, wid:2.6, vmax:5.5, wb:3.0, track:false, cap:2.5, circ:[[0, 1.4], [0, -1.6]]},
 };
@@ -1037,7 +1081,7 @@ function spillFrom(m, M, openY, center, spread, thr){
   pourSound = Math.max(pourSound, Math.min(1, rate * .4));
 }
 // ---------- Kamyon ----------
-function truckFrames(m){ const B = baseMatrix(m); const bed = chain(B, M4.T(0, 1.25, -4.0), M4.rx(-m.tilt)); return {B, bed}; }
+function truckFrames(m){ const B = baseMatrix(m); const bed = chain(B, M4.T(0, 1.32, -4.25), M4.rx(-m.tilt)); return {B, bed}; }
 function truckUpdate(m, dt, L, R, me){
   moveMachine(m, dt, me ? -L.y : 0, me ? L.x : 0);
   if (!me) return;
@@ -1047,7 +1091,7 @@ function truckUpdate(m, dt, L, R, me){
   if (tot > 0 && m.tilt > .38) {
     const rate = (m.tilt - .38) * 5.5, dv = Math.min(tot, rate * dt), f = dv / tot, mat = domMat(m);
     m.load = m.load.map(v => v * (1 - f));
-    const c = M4.xp(F.bed, (Math.random() - .5) * 1.6, .3, -.15);
+    const c = M4.xp(F.bed, (Math.random() - .5) * 1.6, .3, -.25);
     emitPour(c, dv, mat, .5, null, M4.xd(F.B, 0, 0, -1.2));
     pourSound = Math.max(pourSound, .8);
   }
@@ -1129,7 +1173,7 @@ function landParticle(p){
   const t = MS.truck;
   if (t) {
     const F = truckFrames(t), inv = M4.inv(F.bed), l = M4.xp(inv, p.x, p.y, p.z);
-    if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 5.95 && l[1] < 1.7 + ldTot(t) * .12 && l[1] > -1) { t.load[p.mat] += p.vol; return true; }
+    if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 4.95 && l[1] < 1.7 + ldTot(t) * .12 && l[1] > -1) { t.load[p.mat] += p.vol; return true; }
   }
   if (p.y > hAt(p.x, p.z) + .05) return false;
   addVol(p.x, p.z, p.vol, .75, p.mat);
@@ -1148,7 +1192,7 @@ function updParts(dt){
       let hit = false;
       if (t && p.vy < 0) {
         const F = truckFrames(t), l = M4.xp(M4.inv(F.bed), p.x, p.y, p.z);
-        if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 5.95 && l[1] < .25 + Math.min(1.3, ldTot(t) * .11) && l[1] > -.6) { t.load[p.mat] += p.vol; hit = true; }
+        if (Math.abs(l[0]) < 1.2 && l[2] > .1 && l[2] < 4.95 && l[1] < .25 + Math.min(1.3, ldTot(t) * .11) && l[1] > -.6) { t.load[p.mat] += p.vol; hit = true; }
       }
       if (!hit && p.y <= hAt(p.x, p.z)) { landParticle(p); hit = true; if (Math.random() < .08) dust(p.x, p.y, p.z, 1, p.mat); }
       if (hit || p.life > 6) parts.splice(i, 1);
@@ -1191,7 +1235,7 @@ function angd(a, b){ let d = a - b; while (d > Math.PI) d -= 6.2832; while (d < 
 // ====================== Çizim ======================
 let W = 1, Hh = 1, dpr = 1, tNow = 0, dtG = .016;
 const SUN = (() => { const v = [.45, .78, .35]; const l = Math.hypot(...v); return v.map(q => q / l); })();
-const FOG = [.74, .80, .86];
+const FOG = [.72, .82, .92];
 function resize(){ dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; Hh = innerHeight; cv.width = W * dpr; cv.height = Hh * dpr; }
 addEventListener('resize', resize);
 let skyVB, partVB, shadVB;
@@ -1273,12 +1317,12 @@ function drawMachine(m){
   } else if (m.id === 'truck') {
     const F = truckFrames(m);
     draw(PARTS.truck, F.B); decal('truck', F.B);
-    for (const s of [-1, 1]) draw(PARTS.wheel, chain(F.B, M4.T(s * 1.05, .55, 3.0), M4.ry(-m.steer), M4.rx(m.wheel / .55)));
-    for (const s of [-1, 1]) for (const z of [-1.4, -2.75]) draw(PARTS.wheel2, chain(F.B, M4.T(s * .98, .55, z), M4.rx(m.wheel / .55)));
+    for (const s of [-1, 1]) draw(PARTS.wheel, chain(F.B, M4.T(s * 1.1, .62, 3.35), M4.ry(-m.steer), M4.rx(m.wheel / .62)));
+    for (const s of [-1, 1]) for (const z of [-1.35, -2.75]) draw(PARTS.wheel2, chain(F.B, M4.T(s * 1.02, .62, z), M4.rx(m.wheel / .62)));
     draw(PARTS.bed, F.bed); decal('bed', F.bed);
-    hyd(M4.xp(F.B, 0, .95, 1.6), M4.xp(F.bed, 0, -.05, 5.6), .16, .1);
+    hyd(M4.xp(F.B, 0, 1.0, .55), M4.xp(F.bed, 0, -.05, 4.7), .17, .11);
     const tot = ldTot(m);
-    if (tot > .05) { const f = Math.min(1, tot / MDEF.truck.cap); draw(PARTS.mound, chain(F.bed, M4.T(0, .2 + f * .5, 3.1), M4.S(1.12, .22 + f * 1.0, 2.5 + f * .4)), null, moundTint(m)); }
+    if (tot > .05) { const f = Math.min(1, tot / MDEF.truck.cap); draw(PARTS.mound, chain(F.bed, M4.T(0, .2 + f * .55, 2.5), M4.S(1.12, .22 + f * 1.05, 2.0 + f * .35)), null, moundTint(m)); }
   } else if (m.id === 'dozer') {
     const F = dozerFrames(m);
     for (const s of [-1, 1]) draw(PARTS.dozTrack, chain(F.B, M4.T(s * 1.12, 0, 0)), s > 0 ? m.tl : m.tr);
@@ -1289,7 +1333,7 @@ function drawMachine(m){
   } else if (m.id === 'loader') {
     const F = loaderFrames(m);
     draw(PARTS.loader, F.B); decal('loader', F.B);
-    for (const [wx, wz] of [[1.15, 1.35], [-1.15, 1.35], [1.15, -1.75], [-1.15, -1.75]]) draw(PARTS.lwheel, chain(F.B, M4.T(wx, .82, wz), M4.rx(m.wheel / .82)));
+    for (const [wx, wz] of [[1.15, 1.35], [-1.15, 1.35], [1.15, -1.75], [-1.15, -1.75]]) draw(PARTS.lwheel, chain(F.B, M4.T(wx * 1.08, .9, wz), M4.rx(m.wheel / .9)));
     draw(PARTS.larm, F.arm); draw(PARTS.lbucket, F.bkt); decal('larm', F.arm);
     for (const s of [-1, 1]) hyd(M4.xp(F.B, s * .6, 1.0, 1.4), M4.xp(F.arm, s * .78, -.18, 1.25), .12, .08);
     const lev = M4.xp(F.arm, 0, 1.12, 1.3);
