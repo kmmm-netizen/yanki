@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d232b;font-family:-a
 body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.pre #acts,body.pre #gauge{display:none}
 .glass{background:rgba(18,22,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px}
 #money{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 8px);padding:7px 12px;font-weight:800;font-size:16px;color:#ffd54a;z-index:5}
-#job{position:fixed;left:calc(env(safe-area-inset-left) + 92px);top:calc(env(safe-area-inset-top) + 8px);width:min(340px,38vw);padding:7px 12px 9px;z-index:5;cursor:pointer}
+#job{position:fixed;left:calc(env(safe-area-inset-left) + 140px);top:calc(env(safe-area-inset-top) + 8px);width:min(300px,34vw);padding:7px 12px 9px;z-index:5;cursor:pointer}
 #jobT{font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #jobT span:first-child{overflow:hidden;text-overflow:ellipsis}
 #jobP{color:#ffd54a}
@@ -30,6 +30,10 @@ body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.p
 #mach button{line-height:1.15;font-size:10.5px!important;padding:4px 7px!important}
 #mach button,.tb{border:1px solid rgba(255,255,255,.16);background:rgba(18,22,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:700 11.5px -apple-system,system-ui,sans-serif;border-radius:12px;padding:6px 9px;min-width:44px;min-height:38px}
 #mach button.on{background:#ffb300;color:#1b1300;border-color:#ffd54a}
+#tach{position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 52px);width:124px;height:70px;z-index:5;pointer-events:none}
+body.pre #tach{display:none}
+#acts button.key{background:linear-gradient(#ff7043,#d84315);color:#fff;box-shadow:0 3px 0 #8b2500;animation:kp 1.2s infinite}
+@keyframes kp{50%{filter:brightness(1.25)}}
 #camB{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 56px);z-index:5;font-size:16px!important}
 .joy{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);width:136px;height:136px;border-radius:50%;background:rgba(18,22,28,.35);border:2px solid rgba(255,255,255,.28);z-index:4}
 #joyL{left:calc(env(safe-area-inset-left) + 22px)}
@@ -38,9 +42,9 @@ body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.p
 .jl{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);font-size:10.5px;font-weight:700;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 3px #000;display:none}
 .ax{position:absolute;font-size:10px;font-weight:800;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000;pointer-events:none}
 #acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:8px;z-index:5}
-#acts button{border:none;border-radius:14px;padding:10px 14px;font:800 13px -apple-system,system-ui,sans-serif;background:linear-gradient(#ffd54a,#ffa000);color:#1b1300;box-shadow:0 3px 0 #9a6100;min-height:44px}
+#acts button{border:none;border-radius:14px;padding:10px 12px;font:800 12.5px -apple-system,system-ui,sans-serif;background:linear-gradient(#ffd54a,#ffa000);color:#1b1300;box-shadow:0 3px 0 #9a6100;min-height:44px}
 #acts button.alt{background:linear-gradient(#e9eef3,#b8c3ce);box-shadow:0 3px 0 #6c7885}
-#gauge{position:fixed;right:calc(env(safe-area-inset-right) + 176px);bottom:calc(env(safe-area-inset-bottom) + 22px);width:150px;white-space:nowrap;padding:6px 9px;z-index:5;font-size:11px;font-weight:700}
+#gauge{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 182px);width:152px;white-space:nowrap;padding:6px 9px;z-index:5;font-size:11px;font-weight:700}
 #gauge .bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:4px;overflow:hidden}
 #gauge .bar i{display:block;height:100%;width:0;background:#8bc34a}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-10px);opacity:0;transition:.3s;padding:9px 16px;font-weight:700;font-size:14px;z-index:9;pointer-events:none;text-align:center;max-width:70vw}
@@ -72,6 +76,7 @@ body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.p
 <div id="money" class="glass">₺ <span id="mv">0</span></div>
 <div id="job" class="glass"><div id="jobT"><span id="jobN">Görev</span><span id="jobP"></span></div><div id="jobBar"><i></i></div><div id="jobD"></div></div>
 <div id="mach"></div>
+<canvas id="tach" width="300" height="170"></canvas>
 <button id="camB" class="tb" title="Kamera">🎥</button>
 <div id="joyL" class="joy"><div class="knob"></div><span class="ax" id="aLt" style="left:50%;top:6px;transform:translateX(-50%)"></span><span class="ax" id="aLb" style="left:50%;bottom:6px;transform:translateX(-50%)"></span><span class="ax" id="aLl" style="left:7px;top:50%;transform:translateY(-50%)"></span><span class="ax" id="aLr" style="right:7px;top:50%;transform:translateY(-50%)"></span></div>
 <div id="joyR" class="joy"><div class="knob"></div><span class="ax" id="aRt" style="left:50%;top:6px;transform:translateX(-50%)"></span><span class="ax" id="aRb" style="left:50%;bottom:6px;transform:translateX(-50%)"></span><span class="ax" id="aRl" style="left:7px;top:50%;transform:translateY(-50%)"></span><span class="ax" id="aRr" style="right:7px;top:50%;transform:translateY(-50%)"></span></div>
@@ -82,6 +87,7 @@ body.pre #money,body.pre #job,body.pre #mach,body.pre #camB,body.pre .joy,body.p
 <div id="help"><div class="glass">
 <h3>Nasıl oynanır?</h3>
 <b>Ekskavatör (gerçek operatör / ISO düzeni):</b> Sol joystick ileri = kol açılır, geri = kol kendine gelir, sağ-sol = kule döner. Sağ joystick ileri = bom iner, geri = bom kalkar, sola = kepçe kapanır, sağa = kepçe açılır. "Sürüş moduna geç" ile sol joystick makineyi sürer.<br>
+<b>Motor:</b> Her makinede önce 🔑 "Motoru çalıştır"a bas. Devir arttıkça hidrolik hızlanır, devir saati sol üstte. Kamyonda otomatik vites, 📯 korna var.<br>
 <b>Diğer makineler:</b> Sol joystick sürer. Sağ joystick kamyonda damperi, dozerde bıçağı, yükleyicide kolu ve kovayı kumanda eder.<br>
 <b>Kazmak:</b> Kepçenin dişleri aşağı bakacak şekilde bomu indir, kepçeyi toprağa göm. Sonra kolu kendine çekerken kepçeyi kapat. Dolan kepçeyi kaldır, kamyonun kasasının üstüne getir ve kepçeyi aç.<br>
 <b>Kamera:</b> Boş bir yere dokunup sürükle. İki parmakla yakınlaştır. 🎥 düğmesi görünümü değiştirir.<br>
@@ -836,11 +842,7 @@ function makeParts(){
     for (const s of [-1, 1]) { for (let k = 0; k < 6; k++) g.box(M4.T(s * .96, 1.2 + k * .1, -2.2), .02, .04, .8, DK); }
     g.cyl(chain(M4.T(.55, 2.35, -1.6), M4.rx(Math.PI / 2)), .08, .8, 10, DK);
     // çamurluklar
-    for (const s of [-1, 1]) for (const z of [1.35, -1.75]) { const m = M4.T(s * 1.2, .82, z); for (let k = 0; k < 6; k++) { const a = .3 + k * .5; g.box(chain(m, M4.T(0, Math.sin(a) * .98, Math.cos(a) * .98), M4.rx(-(a + Math.PI / 2))), .7, .05, .5, DK2); } }
-    // ön şasi ve mafsal
-    g.box(M4.T(0, 1.05, .9), 1.1, .7, 1.9, YEL);
-    g.cyl(chain(M4.T(0, 1.05, -.25), M4.rx(Math.PI / 2)), .25, .9, 12, DK2);
-    for (const s of [-1, 1]) g.box(M4.T(s * .6, 1.55, 1.2), .2, .7, .5, YEL2);
+    for (const s of [-1, 1]) for (const z of [-1.75]) { const m = M4.T(s * 1.2, .9, z); for (let k = 0; k < 6; k++) { const a = .3 + k * .5; g.box(chain(m, M4.T(0, Math.sin(a) * 1.06, Math.cos(a) * 1.06), M4.rx(-(a + Math.PI / 2))), .7, .05, .5, DK2); } }
     // kabin
     cab(g, M4.T(0, 2.55, -.35), 1.6, 1.6, 1.45, DK, YEL);
     for (const s of [-1, 1]) { mirror(g, M4.T(s * .95, 2.9, .3), s); g.box(M4.T(s * .6, 3.45, .4), .14, .1, .08, LITE); }
@@ -850,6 +852,13 @@ function makeParts(){
     g.cyl(chain(M4.T(.55, 3.47, -.9), M4.rx(Math.PI / 2)), .09, .14, 10, ORG);
     for (const s of [-1, 1]) g.cyl(chain(M4.T(s * .7, 2.15, -1.6), M4.rx(Math.PI / 2)), .025, .5, 6, YEL);
     g.cyl(chain(M4.T(0, 2.4, -1.6), M4.ry(Math.PI / 2)), .025, 1.4, 6, YEL);
+  });
+  PARTS.loaderFront = mesh(g => {
+    g.box(M4.T(0, 1.05, .9), 1.1, .7, 1.9, YEL);
+    g.cyl(chain(M4.T(0, 1.05, -.25), M4.rx(Math.PI / 2)), .25, .9, 12, DK2);
+    for (const s of [-1, 1]) g.box(M4.T(s * .6, 1.55, 1.2), .2, .7, .5, YEL2);
+    for (const s of [-1, 1]) { const m = M4.T(s * 1.24, .9, 1.35); for (let k = 0; k < 6; k++) { const a = .3 + k * .5; g.box(chain(m, M4.T(0, Math.sin(a) * 1.06, Math.cos(a) * 1.06), M4.rx(-(a + Math.PI / 2))), .78, .05, .52, DK2); } }
+    g.box(M4.T(0, .7, 1.95), 1.9, .3, .25, DK2);
   });
   PARTS.lwheel = mesh(g => tire(g, M4.id(), .9, .72, YEL, true));
   const ARM = [.17, .17, .18, .45];
@@ -964,14 +973,14 @@ function cylBetween(a, b, r, r2){ // a'dan b'ye uzanan nesne matrisi
 const MATC = [[.36, .25, .16], [.82, .7, .5], [.55, .53, .5]];
 const MDEF = {
   exc:{n:'Ekskavatör', ico:'🏗️', len:4.6, wid:2.9, vmax:2.2, turn:.6, track:true, cap:1.8, circ:[[0, 1.6], [0, -1.2]]},
-  truck:{n:'Kamyon', ico:'🚛', len:8.8, wid:2.6, vmax:9, wb:5.4, track:false, cap:10, circ:[[0, 3.0], [0, 0], [0, -3.0]]},
+  truck:{n:'Kamyon', ico:'🚛', len:8.8, wid:2.6, vmax:12.5, wb:5.4, track:false, cap:10, circ:[[0, 3.0], [0, 0], [0, -3.0]]},
   dozer:{n:'Dozer', ico:'🚜', len:4.4, wid:2.8, vmax:3.2, turn:.8, track:true, cap:4, circ:[[0, 1.2], [0, -1.1]]},
   loader:{n:'Yükleyici', ico:'🚧', len:6.5, wid:2.6, vmax:5.5, wb:3.0, track:false, cap:2.5, circ:[[0, 1.4], [0, -1.6]]},
 };
 const ORDER = ['exc', 'truck', 'dozer', 'loader'];
 let MS = {}, active = 'exc';
 function newMachine(id, x, z, yaw){
-  const m = {id, x, z, yaw, y:hAt(x, z), pitch:0, roll:0, v:0, steer:0, tl:0, tr:0, load:[0, 0, 0], wheel:0};
+  const m = {id, x, z, yaw, y:hAt(x, z), pitch:0, roll:0, v:0, steer:0, tl:0, tr:0, load:[0, 0, 0], wheel:0, on:false, rpm:0, starting:0, gear:1, hf:0};
   if (id === 'exc') Object.assign(m, {swing:0, boom:.35, stick:-1.5, bkt:.9, mode:'work'});
   if (id === 'truck') Object.assign(m, {tilt:0});
   if (id === 'dozer') Object.assign(m, {blade:.25});
@@ -981,7 +990,7 @@ function newMachine(id, x, z, yaw){
 const ldTot = m => m.load[0] + m.load[1] + m.load[2];
 const domMat = m => m.load[1] > m.load[0] && m.load[1] >= m.load[2] ? 1 : m.load[2] > m.load[0] ? 2 : 0;
 function fwd(yaw){ return [Math.sin(yaw), Math.cos(yaw)]; }
-function baseMatrix(m){ return chain(M4.T(m.x, m.y, m.z), M4.ry(m.yaw), M4.rx(-m.pitch), M4.rz(m.roll)); }
+function baseMatrix(m){ return chain(M4.T(m.x, m.y + (m.vib || 0), m.z), M4.ry(m.yaw), M4.rx(-m.pitch - (m.pd || 0)), M4.rz(m.roll)); }
 function groundFollow(m, dt){
   const d = MDEF[m.id], [fx, fz] = fwd(m.yaw), rx = -fz, rz = fx, hl = d.len * .42, hw = d.wid * .42;
   const hf = hAt(m.x + fx * hl, m.z + fz * hl), hb = hAt(m.x - fx * hl, m.z - fz * hl), hL = hAt(m.x - rx * hw, m.z - rz * hw), hR = hAt(m.x + rx * hw, m.z + rz * hw);
@@ -1008,10 +1017,12 @@ function moveMachine(m, dt, throttle, turn){
     const yr = -turn * d.turn * (Math.abs(throttle) > .1 ? 1 : 1.2);
     const ny = m.yaw + yr * dt;
     if (!collides(m, m.x, m.z, ny)) m.yaw = ny;
-    m.tl += (m.v - yr * 1.2) * dt; m.tr += (m.v + yr * 1.2) * dt;
+    m.tl += (m.v - yr * 1.2) * dt; m.tr += (m.v + yr * 1.2) * dt; m.odo = (m.odo || 0) + (Math.abs(m.v) + Math.abs(yr) * 1.2) * dt;
   } else {
     m.steer = lerp(m.steer, turn * .55, Math.min(1, dt * 3));
-    const tv = throttle * d.vmax; m.v = lerp(m.v, tv, Math.min(1, dt * (Math.abs(tv) < Math.abs(m.v) ? 2.2 : 1.0)));
+    const tv = throttle * d.vmax; const v0 = m.v;
+    m.v = lerp(m.v, m.shiftT > 0 ? m.v * .995 : tv, Math.min(1, dt * (Math.abs(tv) < Math.abs(m.v) ? 2.2 : m.id === 'truck' ? .55 : 1.0)));
+    m.pd = lerp(m.pd || 0, clamp(-(m.v - v0) / dt * .012, -.05, .05), Math.min(1, dt * 4));
     const ny = m.yaw - m.v / d.wb * Math.tan(m.steer) * dt;
     if (!collides(m, m.x, m.z, ny)) m.yaw = ny;
     m.wheel += m.v * dt;
@@ -1021,7 +1032,7 @@ function moveMachine(m, dt, throttle, turn){
   const sl = d.track ? .62 : .45;
   if (m.v > 0 && slope > sl || m.v < 0 && slope < -sl) { m.v *= .3; return; }
   const [fx, fz] = fwd(m.yaw), nx = m.x + fx * m.v * dt, nz = m.z + fz * m.v * dt;
-  if (!collides(m, nx, nz, m.yaw)) { m.x = nx; m.z = nz; } else m.v = 0;
+  if (!collides(m, nx, nz, m.yaw)) { m.x = nx; m.z = nz; ruts(m); } else { if (Math.abs(m.v) > 1.5 && m.id === active) SFX.thud(); m.v = 0; }
 }
 
 // ---------- Ekskavatör ----------
@@ -1044,7 +1055,7 @@ function excUpdate(m, dt, L, R, me){
   const full = ldTot(m) >= MDEF.exc.cap - .01;
   const lim = () => full || bucketOpenY(excFrames(m).bktM) < -.6 ? .15 : .9;
   const penOf = () => { const B = excFrames(m).bktM; let p = 0; for (const q of BKT_PTS) { const w = M4.xp(B, ...q); p = Math.max(p, hAt(w[0], w[2]) - w[1]); } return p; };
-  const tryJ = (k, v) => { const o = m[k]; if (v === o) return; const p0 = penOf(); m[k] = v; const p1 = penOf(); if (p1 > lim() && p1 > p0 + .001) { m[k] = o; if (full && Math.random() < .02) toast('Kepçe dolu! Kaldır ve boşalt.'); } };
+  const tryJ = (k, v) => { const o = m[k]; if (v === o) { reliefSound = 1; return; } const p0 = penOf(); m[k] = v; const p1 = penOf(); if (p1 > lim() && p1 > p0 + .001) { m[k] = o; if (full && Math.random() < .02) toast('Kepçe dolu! Kaldır ve boşalt.'); } };
   if (swingIn) tryJ('swing', m.swing - swingIn * .75 * dt);
   if (boomIn) tryJ('boom', clamp(m.boom + boomIn * .5 * dt, -.7, 1.05));
   if (stickIn) tryJ('stick', clamp(m.stick + stickIn * .75 * dt, -2.65, -.35));
@@ -1060,7 +1071,7 @@ function excUpdate(m, dt, L, R, me){
       if (grab) { m.load[0] += r.m[0]; m.load[1] += r.m[1]; m.load[2] += r.m[2]; }
       else { const sd = M4.xp(F.bktM, 0, -.6, .3); addVol(sd[0], sd[2], r.v, 1.2, r.m[1] > r.m[0] ? 1 : 0); }
       if (Math.random() < .5) spawnBits(w[0], w[1] + .2, w[2], r.v > .02 ? 3 : 1, 0);
-      digSound = Math.max(digSound, .6);
+      digSound = Math.max(digSound, .6); m.matSnd = r.m[2] > r.m[0] ? 2 : 0;
     }
   }
   // dökülme
@@ -1126,10 +1137,11 @@ function dozerUpdate(m, dt, L, R, me){
 }
 // ---------- Yükleyici ----------
 function loaderFrames(m){
-  const B = baseMatrix(m);
-  const arm = chain(B, M4.T(0, 2.0, .3), M4.rx(-m.arm));
+  const B = baseMatrix(m), art = (m.steer || 0) * 1.25;
+  const Bf = chain(B, M4.T(0, 0, -.25), M4.ry(-art), M4.T(0, 0, .25));
+  const arm = chain(Bf, M4.T(0, 2.0, .3), M4.rx(-m.arm));
   const bkt = chain(arm, M4.T(0, 0, 2.75), M4.rx(m.arm), M4.rx(-m.tiltB));
-  return {B, arm, bkt};
+  return {B, Bf, arm, bkt};
 }
 const LB_PTS = [[-1.1, -.44, 1.2], [0, -.44, 1.2], [1.1, -.44, 1.2], [-1.1, -.44, .5], [0, -.44, .5], [1.1, -.44, .5]];
 function loaderUpdate(m, dt, L, R, me){
@@ -1185,7 +1197,7 @@ let earn = 0, money = 0;
 function updParts(dt){
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.life += dt;
-    if (p.dep === 2) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.life > 2.2) parts.splice(i, 1); continue; }
+    if (p.dep === 2) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy *= Math.pow(.6, dt); p.vx += .3 * dt; if (p.life > 2.2) parts.splice(i, 1); continue; }
     p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     if (p.dep === 1) {
       const t = MS.truck;
@@ -1333,11 +1345,12 @@ function drawMachine(m){
   } else if (m.id === 'loader') {
     const F = loaderFrames(m);
     draw(PARTS.loader, F.B); decal('loader', F.B);
-    for (const [wx, wz] of [[1.15, 1.35], [-1.15, 1.35], [1.15, -1.75], [-1.15, -1.75]]) draw(PARTS.lwheel, chain(F.B, M4.T(wx * 1.08, .9, wz), M4.rx(m.wheel / .9)));
+    draw(PARTS.loaderFront, F.Bf);
+    for (const [wx, wz] of [[1.15, 1.35], [-1.15, 1.35], [1.15, -1.75], [-1.15, -1.75]]) draw(PARTS.lwheel, chain(wz > 0 ? F.Bf : F.B, M4.T(wx * 1.08, .9, wz), M4.rx(m.wheel / .9)));
     draw(PARTS.larm, F.arm); draw(PARTS.lbucket, F.bkt); decal('larm', F.arm);
-    for (const s of [-1, 1]) hyd(M4.xp(F.B, s * .6, 1.0, 1.4), M4.xp(F.arm, s * .78, -.18, 1.25), .12, .08);
+    for (const s of [-1, 1]) hyd(M4.xp(F.Bf, s * .6, 1.0, 1.4), M4.xp(F.arm, s * .78, -.18, 1.25), .12, .08);
     const lev = M4.xp(F.arm, 0, 1.12, 1.3);
-    hyd(M4.xp(F.B, 0, 1.75, .95), M4.xp(F.arm, 0, .4, 1.2), .13, .08);
+    hyd(M4.xp(F.Bf, 0, 1.75, .95), M4.xp(F.arm, 0, .4, 1.2), .13, .08);
     link(lev, M4.xp(F.bkt, 0, .5, -.25), .14);
     const tot = ldTot(m);
     if (tot > .03) { const f = Math.cbrt(tot / MDEF.loader.cap); draw(PARTS.mound, chain(F.bkt, M4.T(0, -.2 + f * .25, .5), M4.S(1.25 * f + .1, .38 * f + .05, .6 * f + .05)), null, moundTint(m)); }
@@ -1407,7 +1420,7 @@ function render(){
     for (const p of parts) {
       const c = MATC[p.mat], o = n * 9, j = .85 + ((n * 7919) % 13) / 40;
       PA[o] = p.x; PA[o + 1] = p.y; PA[o + 2] = p.z;
-      if (p.dep === 2) { PA[o + 3] = c[0] * 1.25 + .1; PA[o + 4] = c[1] * 1.25 + .1; PA[o + 5] = c[2] * 1.25 + .1; PA[o + 7] = p.sz * (1 + p.life); PA[o + 8] = p.a * (1 - p.life / 2.2); }
+      if (p.dep === 2) { const cc = p.col || [c[0] * 1.25 + .1, c[1] * 1.25 + .1, c[2] * 1.25 + .1]; PA[o + 3] = cc[0]; PA[o + 4] = cc[1]; PA[o + 5] = cc[2]; PA[o + 7] = p.sz * (1 + p.life); PA[o + 8] = p.a * (1 - p.life / 2.2); }
       else { PA[o + 3] = c[0] * j; PA[o + 4] = c[1] * j; PA[o + 5] = c[2] * j; PA[o + 7] = p.sz; PA[o + 8] = 1; }
       PA[o + 6] = 0; n++;
     }
@@ -1422,32 +1435,186 @@ function render(){
   gl.depthMask(true); gl.disable(gl.BLEND);
 }
 
-// ====================== Ses ======================
-let AC = null, eng = null, hydN = null, pourN = null, hydro = 0, digSound = 0, pourSound = 0;
+// ====================== Ses (özgün sentez) ======================
+let AC = null, A = null, hydro = 0, digSound = 0, pourSound = 0, reliefSound = 0;
+function noiseBuf(sec){ const b = AC.createBuffer(1, Math.floor(AC.sampleRate * sec), AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+// 6 silindirli dizelin iki tur döngüsü (1000 dev/dk referans): ateşlemeler, sıra farkı ve mekanik tıkırtı
+function dieselBuf(){
+  const sr = AC.sampleRate, len = Math.floor(sr * .12), b = AC.createBuffer(1, len, sr), d = b.getChannelData(0);
+  const order = [1, .82, .95, .78, .9, .86];
+  let lp = 0;
+  for (let c = 0; c < 6; c++) {
+    const st = Math.floor(c * len / 6), amp = order[c];
+    for (let i = 0; i < len / 6 + sr * .01; i++) {
+      const t = i / sr, j = (st + i) % len;
+      const env = Math.exp(-t * 55), knock = Math.exp(-t * 900);
+      lp += ((Math.random() * 2 - 1) - lp) * .25;
+      d[j] += amp * (Math.sin(2 * Math.PI * 62 * t) * env * .9 + Math.sin(2 * Math.PI * 128 * t) * env * .35 + lp * env * .55 + (Math.random() * 2 - 1) * knock * .5);
+    }
+  }
+  let mx = 0; for (let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= mx;
+  return b;
+}
+function clickBuf(){
+  const sr = AC.sampleRate, len = Math.floor(sr * .06), b = AC.createBuffer(1, len, sr), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) { const t = i / sr; d[i] = ((Math.random() * 2 - 1) * Math.exp(-t * 160) * .7 + Math.sin(2 * Math.PI * 170 * t) * Math.exp(-t * 60) * .6); }
+  return b;
+}
 function initAudio(){
-  if (AC) return;
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    const mk = () => { const g = AC.createGain(); g.gain.value = 0; g.connect(AC.destination); return g; };
-    const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = mk();
-    o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 38; o2.frequency.value = 19; lp.type = 'lowpass'; lp.frequency.value = 260;
-    o1.connect(lp); o2.connect(lp); lp.connect(g); o1.start(); o2.start(); eng = {o1, o2, g, lp};
-    const nb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = (fq, q) => { const s = AC.createBufferSource(); s.buffer = nb; s.loop = true; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q; const g2 = mk(); s.connect(f); f.connect(g2); s.start(); return g2; };
-    hydN = src(1400, 6); pourN = src(500, .7);
-  } catch (e) {}
+    const master = AC.createDynamicsCompressor(); master.threshold.value = -14; master.ratio.value = 4; master.connect(AC.destination);
+    const out = AC.createGain(); out.gain.value = .9; out.connect(master);
+    const gain = (v, to) => { const g = AC.createGain(); g.gain.value = v || 0; g.connect(to || out); return g; };
+    const NB = noiseBuf(2);
+    // motor
+    const eSrc = AC.createBufferSource(); eSrc.buffer = dieselBuf(); eSrc.loop = true;
+    const shaper = AC.createWaveShaper(); const cur = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; cur[i] = Math.tanh(x * 2.2); } shaper.curve = cur;
+    const eLP = AC.createBiquadFilter(); eLP.type = 'lowpass'; eLP.frequency.value = 500; eLP.Q.value = 1.2;
+    const eG = gain(0); eSrc.connect(shaper); shaper.connect(eLP); eLP.connect(eG); eSrc.start();
+    // egzoz gürültüsü
+    const xSrc = AC.createBufferSource(); xSrc.buffer = NB; xSrc.loop = true; const xBP = AC.createBiquadFilter(); xBP.type = 'bandpass'; xBP.frequency.value = 140; xBP.Q.value = .8; const xG = gain(0); xSrc.connect(xBP); xBP.connect(xG); xSrc.start();
+    // turbo ıslığı
+    const tO = AC.createOscillator(); tO.type = 'sine'; tO.frequency.value = 2400; const tG = gain(0); tO.connect(tG); tO.start();
+    // hidrolik pompa
+    const hO = AC.createOscillator(); hO.type = 'sawtooth'; hO.frequency.value = 160; const hBP = AC.createBiquadFilter(); hBP.type = 'bandpass'; hBP.frequency.value = 950; hBP.Q.value = 6; const hG = gain(0); hO.connect(hBP); hBP.connect(hG); hO.start();
+    const hN = AC.createBufferSource(); hN.buffer = NB; hN.loop = true; const hNF = AC.createBiquadFilter(); hNF.type = 'bandpass'; hNF.frequency.value = 1800; hNF.Q.value = 3; const hNG = gain(0); hN.connect(hNF); hNF.connect(hNG); hN.start();
+    // emniyet valfi ötmesi
+    const rO = AC.createOscillator(); rO.type = 'triangle'; rO.frequency.value = 2300; const rLfo = AC.createOscillator(); rLfo.frequency.value = 17; const rLg = AC.createGain(); rLg.gain.value = 60; rLfo.connect(rLg); rLg.connect(rO.frequency); const rG = gain(0); rO.connect(rG); rO.start(); rLfo.start();
+    // toprak / dökülme
+    const pSrc = AC.createBufferSource(); pSrc.buffer = NB; pSrc.loop = true; const pF = AC.createBiquadFilter(); pF.type = 'lowpass'; pF.frequency.value = 700; const pG = gain(0); pSrc.connect(pF); pF.connect(pG); pSrc.start();
+    const gSrc = AC.createBufferSource(); gSrc.buffer = NB; gSrc.loop = true; const gF = AC.createBiquadFilter(); gF.type = 'bandpass'; gF.frequency.value = 3200; gF.Q.value = 1.5; const gG = gain(0); gSrc.connect(gF); gF.connect(gG); gSrc.start();
+    // geri vites ikazı
+    const bO = AC.createOscillator(); bO.type = 'square'; bO.frequency.value = 1180; const bF = AC.createBiquadFilter(); bF.type = 'lowpass'; bF.frequency.value = 2500; const bG = gain(0); bO.connect(bF); bF.connect(bG); bO.start();
+    // korna
+    const k1 = AC.createOscillator(), k2 = AC.createOscillator(); k1.type = k2.type = 'sawtooth'; k1.frequency.value = 233; k2.frequency.value = 294; const kF = AC.createBiquadFilter(); kF.type = 'lowpass'; kF.frequency.value = 1600; const kG = gain(0); k1.connect(kF); k2.connect(kF); kF.connect(kG); k1.start(); k2.start();
+    A = {out, gain, NB, eSrc, eLP, eG, xBP, xG, tO, tG, hO, hBP, hG, hNG, rG, pG, gG, bG, kG, click:clickBuf(), beepT:0, rpmS:0};
+  } catch (e) { A = null; }
 }
+function burst(freq, q, dur, vol, type){
+  if (!A) return; const s = AC.createBufferSource(); s.buffer = A.NB; const f = AC.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  const g = AC.createGain(), t = AC.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  s.connect(f); f.connect(g); g.connect(A.out); s.start(t, Math.random()); s.stop(t + dur + .05);
+}
+const SFX = {
+  hiss(){ burst(3500, .7, .7, .18, 'highpass'); },
+  shift(){ burst(2600, .8, .35, .09, 'highpass'); },
+  click(rate, vol){ if (!A) return; const s = AC.createBufferSource(); s.buffer = A.click; s.playbackRate.value = rate; const g = AC.createGain(); g.gain.value = vol; s.connect(g); g.connect(A.out); s.start(); },
+  starter(){ // marş motoru: tırlama + devir
+    if (!A) return; const t = AC.currentTime, o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(150, t + 1.1);
+    f.type = 'lowpass'; f.frequency.value = 900; l.type = 'square'; l.frequency.setValueAtTime(7, t); l.frequency.linearRampToValueAtTime(11, t + 1.1);
+    lg.gain.value = .05; g.gain.setValueAtTime(.06, t); g.gain.setValueAtTime(.06, t + 1.05); g.gain.exponentialRampToValueAtTime(.001, t + 1.3);
+    l.connect(lg); lg.connect(g.gain); o.connect(f); f.connect(g); g.connect(A.out); o.start(t); l.start(t); o.stop(t + 1.35); l.stop(t + 1.35);
+  },
+  thud(){ if (!A) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .25); g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(A.out); o.start(t); o.stop(t + .32); burst(400, .8, .25, .15); },
+  rock(){ for (let k = 0; k < 4; k++) setTimeout(() => burst(1500 + Math.random() * 2500, 4, .08, .08), k * 60 + Math.random() * 40); },
+};
+let horn = false;
 function audioUpdate(dt){
-  if (!AC) return;
-  const m = MS[active], sp = Math.abs(m.v) / MDEF[m.id].vmax, work = Math.min(1, hydro);
-  const rpm = .25 + sp * .5 + work * .35;
-  eng.o1.frequency.value = 34 + rpm * 40; eng.o2.frequency.value = 17 + rpm * 20; eng.lp.frequency.value = 180 + rpm * 300;
-  eng.g.gain.value = .05 + rpm * .07;
-  hydN.gain.value = work * .025;
-  pourN.gain.value = Math.max(pourSound, digSound * .7) * .12;
-  hydro *= Math.pow(.02, dt); digSound *= Math.pow(.05, dt); pourSound *= Math.pow(.05, dt);
+  if (!A) return;
+  const m = MS[active], E = ENG[m.id], t = AC.currentTime;
+  const on = m.on || m.starting > 0;
+  const rpm = m.on ? m.rpm : m.starting > 0 ? lerp(0, E.idle * .6, 1 - m.starting / 1.2) : 0;
+  const load = clamp(m.load01 || 0, 0, 1), rf = rpm / 1000;
+  A.eSrc.playbackRate.setTargetAtTime(Math.max(.05, rf * E.pitch), t, .05);
+  A.eLP.frequency.setTargetAtTime(220 + rf * 420 + load * 600, t, .08);
+  A.eG.gain.setTargetAtTime(m.on ? .22 + rf * .16 + load * .1 : (m.starting > 0 ? .08 : 0), t, .06);
+  A.xBP.frequency.setTargetAtTime(90 + rf * 90, t, .1); A.xG.gain.setTargetAtTime(m.on ? .05 + load * .14 * rf : 0, t, .1);
+  A.tO.frequency.setTargetAtTime(1500 + rf * 1600 + load * 800, t, .3); A.tG.gain.setTargetAtTime(m.on ? Math.max(0, rf - .9) * .012 + load * .008 : 0, t, .3);
+  const flow = m.on ? Math.min(1, hydro) : 0;
+  A.hO.frequency.setTargetAtTime(110 + rf * 70, t, .1); A.hBP.frequency.setTargetAtTime(700 + rf * 400 + flow * 400, t, .1);
+  A.hG.gain.setTargetAtTime(flow * .03, t, .08); A.hNG.gain.setTargetAtTime(flow * .025, t, .08);
+  A.rG.gain.setTargetAtTime(m.on ? Math.min(1, reliefSound) * .03 : 0, t, .05);
+  A.pG.gain.setTargetAtTime(Math.max(pourSound, digSound * .8) * .22, t, .05);
+  A.gG.gain.setTargetAtTime((m.matSnd === 2 ? 1 : .25) * Math.max(pourSound, digSound) * .06, t, .05);
+  // geri vites ikazı
+  const rev = m.on && m.v < -.15;
+  A.beepT = rev ? A.beepT + dt : 0;
+  A.bG.gain.setTargetAtTime(rev && (A.beepT % 1) < .5 ? .045 : 0, t, .01);
+  A.kG.gain.setTargetAtTime(horn && m.on ? .07 : 0, t, .02);
+  // palet tıkırtısı
+  if (MDEF[m.id].track && m.on) {
+    m.clk = (m.clk || 0) + (m.odo || 0) - (m.odoP || 0); m.odoP = m.odo || 0;
+    while (m.clk > .42) { m.clk -= .42; SFX.click(.8 + Math.random() * .4, .05 + Math.min(.08, Math.abs(m.v) * .03)); }
+  }
+  hydro *= Math.pow(.02, dt); digSound *= Math.pow(.05, dt); pourSound *= Math.pow(.05, dt); reliefSound *= Math.pow(.01, dt);
 }
 
+// ====================== Motor mekaniği ======================
+const ENG = {
+  exc:{idle:800, max:1950, pitch:.95, stacks:[[-.95, 1.95, -1.35]], frame:'house'},
+  truck:{idle:650, max:2100, pitch:.8, stacks:[[1.05, 4.35, .7], [-1.05, 4.35, .7]], frame:'B'},
+  dozer:{idle:750, max:1900, pitch:.9, stacks:[[.45, 2.8, 1.0]], frame:'B'},
+  loader:{idle:750, max:2100, pitch:.88, stacks:[[.55, 2.8, -1.6]], frame:'B'},
+};
+const GEARS = [[0, 2.4], [2.2, 4.5], [4.2, 6.8], [6.5, 9.3], [9.0, 12.5]];
+const COMP = new Uint8Array(V);
+function engineToggle(m){
+  if (m.starting > 0) return;
+  if (m.on) { m.on = false; toast('Motor durduruldu'); }
+  else { m.starting = 1.2; SFX.starter(); }
+  buildActs();
+}
+function engineUpdate(m, dt, L, R){
+  const E = ENG[m.id];
+  if (m.starting > 0) {
+    m.starting -= dt; m.rpm = lerp(0, E.idle * .5, 1 - Math.max(0, m.starting) / 1.2);
+    if (m.starting <= 0) { m.starting = 0; m.on = true; m.rpm = E.idle * 1.35; puff(m, 14, .5); if (m.id === active) buildActs(); }
+  }
+  if (!m.on) { m.rpm = Math.max(0, (m.rpm || 0) - dt * 900); m.vib = 0; m.load01 = 0; m.hf = 0; return; }
+  const work = Math.max(Math.abs(R.x), Math.abs(R.y), m.id === 'exc' && m.mode === 'work' ? Math.max(Math.abs(L.x), Math.abs(L.y)) : 0);
+  const drive = m.id === 'exc' && m.mode === 'work' ? 0 : Math.max(Math.abs(L.y), Math.abs(L.x) * .6);
+  let target = E.idle + (E.max - E.idle) * clamp(Math.max(work * .95, drive), 0, 1);
+  if (m.id === 'truck') {
+    const sp = Math.abs(m.v), thr = -L.y;
+    if (thr < -.1 && m.v < .4) m.gear = -1; else if (thr > .1 && m.v > -.4 && (m.gear || 0) < 1) m.gear = 1;
+    if (!m.gear) m.gear = 1;
+    if (m.gear > 0) {
+      const [a, b] = GEARS[m.gear - 1], vr = clamp((sp - a) / (b - a), 0, 1);
+      target = E.idle + (E.max - E.idle) * Math.max(vr * .97, Math.abs(thr) * .3, work * .9);
+      if (m.rpm > 1950 && m.gear < 5 && thr > .2 && !(m.shiftT > 0)) { m.gear++; m.shiftT = .45; m.rpm -= 650; if (m.id === active) SFX.shift(); }
+      if (m.gear > 1 && sp < GEARS[m.gear - 1][0] - .25) { m.gear--; m.rpm += 350; }
+    } else target = E.idle + (E.max - E.idle) * Math.max(clamp(sp / 3, 0, 1) * .8, work * .9);
+    if (m.shiftT > 0) m.shiftT -= dt;
+    if (sp > 2 && thr < .05) m.brk = true;
+    if (m.brk && sp < .3) { m.brk = false; if (m.id === active) SFX.hiss(); }
+  }
+  target -= Math.min(1, digSound) * 160 * (m.id === active ? 1 : 0);
+  const prev = m.rpm;
+  m.rpm += (target - m.rpm) * Math.min(1, dt * (target > m.rpm ? 2.2 : 3.5));
+  m.rpm += (Math.random() - .5) * 8;
+  const drpm = (m.rpm - prev) / dt;
+  m.load01 = clamp(Math.max(0, drpm) / 1500 + (target - E.idle) / (E.max - E.idle) * .45 + (m.id === active ? digSound * .5 : 0), 0, 1);
+  m.hf = .4 + .6 * clamp((m.rpm - E.idle) / (E.max - E.idle), 0, 1);
+  m.vib = Math.sin(tNow * m.rpm / 60 * 3 * 6.283) * .004 * (1 + m.load01);
+  // egzoz dumanı
+  m.smk = (m.smk || 0) + dt * (1.2 + m.load01 * 14 + Math.max(0, drpm) / 120);
+  if (m.smk > 1) { const n = Math.floor(m.smk); m.smk -= n; puff(m, Math.min(n, 4), m.load01); }
+}
+function puff(m, n, dark){
+  const E = ENG[m.id]; let F;
+  if (m.id === 'exc') F = excFrames(m).house; else F = baseMatrix(m);
+  for (const st of E.stacks) {
+    const p = M4.xp(F, ...st);
+    for (let k = 0; k < n && parts.length < PMAX - 10; k++) {
+      const g = lerp(.62, .12, dark);
+      parts.push({x:p[0], y:p[1], z:p[2], vx:(Math.random() - .5) * .4 - m.v * .1 * Math.sin(m.yaw), vy:1.1 + Math.random() * .8 + dark * 1.2, vz:(Math.random() - .5) * .4 - m.v * .1 * Math.cos(m.yaw), vol:0, mat:0, sz:.35 + dark * .5, dep:2, life:0, a:.2 + dark * .3, col:[g, g, g * 1.02]});
+    }
+  }
+}
+function ruts(m){
+  const d = MDEF[m.id], [fx, fz] = fwd(m.yaw), rx = -fz, rz = fx;
+  const pts = d.track ? [[.42, .3], [-.42, .3], [.42, -.3], [-.42, -.3]] : [[.42, .36], [-.42, .36], [.42, -.3], [-.42, -.3]];
+  for (const [u, v] of pts) {
+    const x = m.x + rx * u * d.wid + fx * v * d.len, z = m.z + rz * u * d.wid + fz * v * d.len;
+    const gx = Math.round((x + HALF) / S), gz = Math.round((z + HALF) / S); if (gx < 1 || gz < 1 || gx > NV - 2 || gz > NV - 2) continue;
+    const i = vi(gx, gz);
+    if (MF[i] > .4 && COMP[i] < (d.track ? 4 : 7)) { H[i] -= .012; COMP[i]++; markDirty(gz, gz); }
+    if ((MF[i] > .3 || MR[i] > .4 || MSd[i] > .4) && Math.abs(m.v) > 2.5 && Math.random() < .25) dust(x, hAt(x, z), z, 1, MSd[i] > .4 ? 1 : MR[i] > .4 ? 2 : 0);
+  }
+}
 // ====================== Arayüz ======================
 const $ = id => document.getElementById(id);
 let toastT = 0;
@@ -1464,6 +1631,10 @@ const AXL = {
 };
 function buildActs(){
   const m = MS[active], c = $('acts'); c.innerHTML = '';
+  const kb = document.createElement('button');
+  kb.textContent = m.starting > 0 ? '⏳ Çalışıyor…' : m.on ? '⏻ Motoru durdur' : '🔑 Motoru çalıştır'; kb.className = m.on ? 'alt' : 'key';
+  kb.onclick = () => { initAudio(); engineToggle(m); }; c.appendChild(kb);
+  if (m.id === 'truck') { const hb = document.createElement('button'); hb.textContent = '📯'; hb.className = 'alt'; hb.style.minWidth = '48px'; hb.onpointerdown = e => { e.preventDefault(); initAudio(); horn = true; }; hb.onpointerup = hb.onpointercancel = hb.onpointerleave = () => { horn = false; }; c.appendChild(hb); }
   if (m.id === 'exc') {
     const b = document.createElement('button'); b.textContent = m.mode === 'work' ? '🚜 Sürüş moduna geç' : '🦾 Çalışma moduna geç'; b.className = m.mode === 'work' ? 'alt' : '';
     b.onclick = () => { m.mode = m.mode === 'work' ? 'drive' : 'work'; buildActs(); }; c.appendChild(b);
@@ -1473,6 +1644,28 @@ function buildActs(){
   $('aLt').textContent = L[0]; $('aLb').textContent = L[1]; $('aLl').textContent = L[2]; $('aLr').textContent = L[3];
   $('aRt').textContent = L[4]; $('aRb').textContent = L[5]; $('aRl').textContent = L[6]; $('aRr').textContent = L[7];
   $('gT').textContent = m.id === 'exc' ? 'Kepçe' : m.id === 'truck' ? 'Kasa' : m.id === 'dozer' ? 'Bıçak önü' : 'Kova';
+}
+function drawTach(){
+  const c = $('tach'), g = c.getContext('2d'), m = MS[active], E = ENG[m.id];
+  g.clearRect(0, 0, 300, 170);
+  g.fillStyle = 'rgba(18,22,28,.62)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, 300, 170, 30) : g.rect(0, 0, 300, 170); g.fill();
+  const cx = 95, cy = 120, R = 80, a0 = Math.PI * .85, a1 = Math.PI * 2.15, mx = 2500;
+  g.lineWidth = 12; g.strokeStyle = 'rgba(255,255,255,.15)'; g.beginPath(); g.arc(cx, cy, R, a0, a1); g.stroke();
+  g.strokeStyle = '#e53935'; g.beginPath(); g.arc(cx, cy, R, a0 + (a1 - a0) * 2000 / mx, a1); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 3;
+  for (let k = 0; k <= 25; k += 5) { const a = a0 + (a1 - a0) * k * 100 / mx; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 16), cy + Math.sin(a) * (R - 16)); g.lineTo(cx + Math.cos(a) * (R - 4), cy + Math.sin(a) * (R - 4)); g.stroke(); }
+  const a = a0 + (a1 - a0) * clamp((m.rpm || 0) / mx, 0, 1);
+  g.strokeStyle = '#ffb300'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R - 10), cy + Math.sin(a) * (R - 10)); g.stroke();
+  g.fillStyle = '#ffb300'; g.beginPath(); g.arc(cx, cy, 9, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.font = '800 30px -apple-system,system-ui,sans-serif'; g.textAlign = 'left';
+  g.fillText(m.on ? Math.round(m.rpm) : 'KAPALI', 190, 62);
+  g.font = '700 22px -apple-system,system-ui,sans-serif'; g.fillStyle = '#cfd8dc'; g.fillText('dev/dk', 190, 90);
+  let gear = '';
+  if (m.id === 'truck') gear = m.v < -.1 || m.gear < 0 ? 'R' : 'D' + m.gear;
+  else if (MDEF[m.id].track) gear = m.v < -.1 ? 'R' : m.v > .1 ? 'F' : 'N';
+  else gear = m.v < -.1 ? 'R' : m.v > .1 ? 'F' + (Math.abs(m.v) > 3 ? 2 : 1) : 'N';
+  g.fillStyle = '#ffd54a'; g.font = '900 34px -apple-system,system-ui,sans-serif'; g.fillText(gear, 190, 135);
+  g.fillStyle = '#fff'; g.font = '700 22px -apple-system,system-ui,sans-serif'; g.fillText(Math.round(Math.abs(m.v) * 3.6) + ' km/sa', 190, 162);
 }
 function hud(){
   $('mv').textContent = Math.floor(money).toLocaleString('tr-TR');
@@ -1562,12 +1755,19 @@ function newGame(){
   MS.loader = newMachine('loader', 13, -6, Math.PI * .75);
   money = 0; job = 0; delivered.dump = 0; delivered.sand = 0; active = 'exc';
 }
-let last = 0, saveT = 0, hudT = 0;
+let last = 0, saveT = 0, hudT = 0, tachT = 0;
+let offWarn = 0;
 function simStep(dt, L, R){
   dtG = dt;
+  const Z = {x:0, y:0};
   for (const k in MS) {
     const m = MS[k], me = k === active;
-    const Li = me ? L : {x:0, y:0}, Ri = me ? R : {x:0, y:0};
+    const Lr = me ? L : Z, Rr = me ? R : Z;
+    engineUpdate(m, dt, Lr, Rr);
+    if (me && !m.on && (Math.abs(L.x) + Math.abs(L.y) + Math.abs(R.x) + Math.abs(R.y) > .4) && tNow - offWarn > 3) { offWarn = tNow; toast('Önce motoru çalıştır 🔑'); }
+    const hf = m.hf || 0;
+    let Li = m.on ? Lr : Z, Ri = m.on ? {x:Rr.x * hf, y:Rr.y * hf} : Z;
+    if (k === 'exc' && m.mode === 'work') Li = {x:Li.x * hf, y:Li.y * hf};
     if (k === 'exc') excUpdate(m, dt, Li, Ri, me); else if (k === 'truck') truckUpdate(m, dt, Li, Ri, me); else if (k === 'dozer') dozerUpdate(m, dt, Li, Ri, me); else loaderUpdate(m, dt, Li, Ri, me);
   }
   updParts(dt); relaxStep(); dryStep(dt);
@@ -1582,6 +1782,7 @@ function frame(ts){
     if (earn > 0) { money += earn; earn = 0; }
     camUpdate(dt); audioUpdate(dt);
     hudT -= dt; if (hudT <= 0) { hudT = .3; hud(); }
+    tachT -= dt; if (tachT <= 0) { tachT = .08; drawTach(); }
     saveT += dt; if (saveT > 12) { saveT = 0; save(); }
     if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('show');
     render();
@@ -1615,7 +1816,7 @@ function start(fresh){
 $('startB').onclick = () => { initAudio(); start(false); };
 $('reset').onclick = () => { if (confirm('Tüm ilerleme silinsin mi?')) { initAudio(); start(true); } };
 init();
-window.G = {toward(tg, sec){ const m = MS.exc; for (let i = 0; i < sec * 30; i++) { const L = {x:tg.swing != null ? clamp(-(tg.swing - m.swing) * 4, -1, 1) : 0, y:tg.stick != null ? clamp(-(tg.stick - m.stick) * 3, -1, 1) : 0}; const R = {x:tg.bkt != null ? clamp(-(tg.bkt - m.bkt) * 3, -1, 1) : 0, y:tg.boom != null ? clamp((tg.boom - m.boom) * 4, -1, 1) : 0}; simStep(1 / 30, L, R); } flushTerrain(); }, dbg(){ const m = MS.exc, F = excFrames(m); const pts = BKT_PTS.map(q => { const w = M4.xp(F.bktM, ...q); return [w.map(v => +v.toFixed(2)), +hAt(w[0], w[2]).toFixed(2)]; }); return {open:bucketOpenY(F.bktM).toFixed(2), pts}; }, sim(n, L, R){ for (let i = 0; i < n; i++) simStep(1 / 30, L || {x:0, y:0}, R || {x:0, y:0}); flushTerrain(); }, set active(v){ active = v; }, get active(){ return active; }, get MS(){ return MS; }, get job(){ return job; }, set job(v){ job = v; }, delivered, cam, sticks, keys, JOBS, hAt, start, get money(){ return money; }};
+window.G = {allOn(){ for (const k in MS) { MS[k].on = true; MS[k].rpm = ENG[k].idle; } }, toward(tg, sec){ const m = MS.exc; for (let i = 0; i < sec * 30; i++) { const L = {x:tg.swing != null ? clamp(-(tg.swing - m.swing) * 4, -1, 1) : 0, y:tg.stick != null ? clamp(-(tg.stick - m.stick) * 3, -1, 1) : 0}; const R = {x:tg.bkt != null ? clamp(-(tg.bkt - m.bkt) * 3, -1, 1) : 0, y:tg.boom != null ? clamp((tg.boom - m.boom) * 4, -1, 1) : 0}; simStep(1 / 30, L, R); } flushTerrain(); }, dbg(){ const m = MS.exc, F = excFrames(m); const pts = BKT_PTS.map(q => { const w = M4.xp(F.bktM, ...q); return [w.map(v => +v.toFixed(2)), +hAt(w[0], w[2]).toFixed(2)]; }); return {open:bucketOpenY(F.bktM).toFixed(2), pts}; }, sim(n, L, R){ for (let i = 0; i < n; i++) simStep(1 / 30, L || {x:0, y:0}, R || {x:0, y:0}); flushTerrain(); }, set active(v){ active = v; }, get active(){ return active; }, get MS(){ return MS; }, get job(){ return job; }, set job(v){ job = v; }, delivered, cam, sticks, keys, JOBS, hAt, start, get money(){ return money; }};
 </script>
 </body>
 </html>
